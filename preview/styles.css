@@ -31,7 +31,7 @@
 
   --icon-md: 20px; --icon-lg: 24px;
   --avatar-sm: 32px; --avatar-lg: 48px;
-  --photo-size: 192px;   /* the photo (Figma 192 × 192 on desktop, 144 × 144 on mobile) */
+  --photo-size: 240px;   /* the photo (Figma 240 × 240 on desktop, 144 × 144 on mobile) */
 }
 
 /* ---------------- SEMANTIC ---------------- */
@@ -107,20 +107,11 @@ h1 { margin: 0; }
 
 /* the photo: square corners (radius/none) */
 .photo {
-  position: relative;
-  display: block;
-  padding: 0; border: 0; background: none;
-  border-radius: var(--radius-none); --ring-gap: var(--space-50);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.photo-box {
   display: block;
   width: var(--photo-size); height: var(--photo-size);
+  object-fit: cover;
   border-radius: var(--radius-none);
-  overflow: hidden;
 }
-.photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* project links, three lines, space/25 apart */
 .links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-25); }
@@ -145,9 +136,9 @@ a.body-semibold-lg { text-decoration: underline; text-underline-offset: auto; bo
 }
 a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--space-50); }
 
-/* Focus on the icons and the photo: border/focus ring at stroke/md, space/50 outside,
+/* Focus on the icons: border/focus ring at stroke/md, space/50 outside,
    100% smoothed (assets/squircle.js) */
-.icon-link:focus-visible, .photo:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--ring-gap); }
+.icon-link:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--ring-gap); }
 .icon-link[data-ring-ready]:focus-visible { outline: none; }
 .icon-link[data-ring-ready]:focus-visible::after {
   content: "";
@@ -204,12 +195,6 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .social { gap: var(--space-200); }
   .icon-link { width: var(--icon-md); height: var(--icon-md); }
   :root { --photo-size: 144px; } /* the photo, Figma 144 × 144 on mobile */
-}
-
-.visually-hidden {
-  position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
-  width: 1px !important; height: 1px !important; margin: -1px !important;
-  padding: 0 !important; border: 0 !important; white-space: nowrap !important;
 }
 
 /* ---------------- Load-in animation (same feel as the homepage) ---------------- */
