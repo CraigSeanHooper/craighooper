@@ -15,11 +15,9 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <link rel="preload" href="/assets/fonts/KMRMelangeGrotesk-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/preview/styles.css?v=13">
+  <link rel="stylesheet" href="/preview/styles.css?v=16">
   <script src="/assets/squircle.js?v=2" defer></script>
   <script src="/preview/photos.js?v=2" defer></script>
-  <script src="/assets/blobs.js" defer></script>
-  <script src="/preview/easter-egg.js?v=1" defer></script>
 </head>
 <body>
 
@@ -30,9 +28,6 @@
       <img src="/assets/avatar.png?v=2" alt="Craig Hooper" width="48" height="48">
     </button>
   </div>
-
-  <!-- the dot: opens the hidden page below -->
-  <a class="dot" id="dot" href="#easter-egg" aria-label="Open the hidden page"></a>
   </header>
 
   <main class="page">
@@ -64,19 +59,6 @@
       </div>
     </div>
   </main>
-
-  <!-- The hidden page under the dot (Figma: desktop-11-easter-egg 3631:378, mobile-11-easter-egg
-       3631:384). Same design as the 404; the white dot goes back. -->
-  <div class="easter-egg" id="easter-egg" role="dialog" aria-modal="true" aria-label="Hidden page">
-    <picture>
-      <source media="(max-width: 820px)" type="image/avif" srcset="/assets/bg-404-mobile.avif">
-      <source media="(max-width: 820px)" srcset="/assets/bg-404-mobile.jpg">
-      <source type="image/avif" srcset="/assets/bg-404-desktop.avif">
-      <img src="/assets/bg-404-desktop.jpg" alt="A man in a suit sitting at a bar, his face covered by colourful shapes." fetchpriority="low" decoding="sync">
-    </picture>
-    <div class="blobs" id="blobs"></div>
-    <a class="dot dot-back" id="dot-back" href="#" aria-label="Back to the home page"></a>
-  </div>
 
   <!-- Interaction sounds: cuelume 0.1.2 (MIT), in assets/vendor so nothing loads from another site. -->
   <script type="module">
