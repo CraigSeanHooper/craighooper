@@ -85,7 +85,7 @@ h1 { margin: 0; }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the photo, so it sits dead
-   centre. Desktop: headline at the top, links bottom left, social and email bottom centre. */
+   centre. Desktop: headline at the top, links bottom left, email bottom centre. */
 .page {
   min-height: 100vh;
   min-height: 100dvh;
@@ -95,7 +95,7 @@ h1 { margin: 0; }
   grid-template-areas:
     "head  head   head"
     "photo photo  photo"
-    "links social .";
+    "links email .";
   padding: var(--space-500);
 }
 .bottom { display: contents; }
@@ -103,7 +103,7 @@ h1 { margin: 0; }
 .headline { grid-area: head; justify-self: center; align-self: start; text-align: center; }
 .photo    { grid-area: photo; justify-self: center; }
 .links    { grid-area: links; align-self: end; }
-.social   { grid-area: social; align-self: end; }
+.email    { grid-area: email; align-self: end; }
 
 /* the photo: square corners (radius/none) */
 .photo {
@@ -125,14 +125,15 @@ h1 { margin: 0; }
 /* project links, three lines, space/25 apart */
 .links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-25); }
 
-/* social icons and email, in one row */
-.social { display: flex; align-items: center; gap: var(--space-400); }
+/* social icons — top right, space/100 from the top and right */
+.social { position: absolute; top: var(--space-100); right: var(--space-100); z-index: 3; display: flex; align-items: center; gap: var(--space-400); }
 .icon-link {
   position: relative; display: block;
   width: var(--icon-lg); height: var(--icon-lg);
   color: var(--icon-primary);
   border-radius: var(--radius-xs); --ring-gap: var(--space-50);
 }
+.icon-link::before { content: ""; position: absolute; inset: calc(-1 * var(--space-50)); } /* easier to hit */
 .icon-link svg { display: block; width: 100%; height: 100%; }
 .icon-link svg * { vector-effect: non-scaling-stroke; }   /* stroke stays 1.5 at any icon size */
 
@@ -175,10 +176,10 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 
 /* ---------------- NARROWER: the mobile arrangement ---------------- */
 /* Below 960 the bottom row no longer fits side by side, so everything stacks under the
-   photo as on mobile: headline, links (space/100), then social and email (space/500). */
+   photo as on mobile: headline, links (space/100), then email (space/500). */
 /* A column instead of the grid: the empty space above the photo and the bottom block share
    the height equally, but on short screens (e.g. a HomeView) the space above gives way first,
-   so the page fits without scrolling and the avatar stays on screen. */
+   so the page fits without scrolling and the corners stay on screen. */
 @media (max-width: 960px) {
   .page { display: flex; flex-direction: column; }
   .page::before { content: ""; flex: 1 1 0; }
@@ -189,9 +190,9 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   }
   .headline { justify-self: auto; text-align: left; margin-top: var(--space-500); } /* keeps space/500 under the photo on short screens */
   .stacked-break { display: inline; }
-  .links, .social { align-self: flex-start; }
+  .links, .email { align-self: flex-start; }
   .links { margin-top: var(--space-100); }
-  .social { margin-top: var(--space-500); }
+  .email { margin-top: var(--space-500); }
 }
 
 /* ---------------- MOBILE (≤820px) ---------------- */
@@ -212,19 +213,19 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 }
 
 /* ---------------- Load-in animation (same feel as the homepage) ---------------- */
-/* Everything fades in and rises space/100, one after another. The avatar
-   only fades, so it always lands exactly in place. */
+/* Everything fades in and rises space/100, one after another. The avatar and social
+   icons only fade, so the corners always land exactly in place. */
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-wrap, .photo, .headline, .links, .social {
+  .avatar-wrap, .social, .photo, .headline, .links, .email {
     opacity: 0;
     translate: 0 var(--space-100);
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
-  .avatar-wrap { translate: none; animation-name: fade; animation-delay: 0.04s; }
+  .avatar-wrap, .social { translate: none; animation-name: fade; animation-delay: 0.04s; }
   .photo    { animation-delay: 0.10s; }
   .headline { animation-delay: 0.18s; }
   .links    { animation-delay: 0.26s; }
-  .social   { animation-delay: 0.34s; }
+  .email    { animation-delay: 0.34s; }
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
   @keyframes fade { to { opacity: 1; } }
 }
