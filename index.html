@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light-dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
   <title>Craig Hooper. Product Designer. Ottawa, Canada.</title>
   <meta name="description" content="Working on digital modernization for Canadian Blood Services.">
   <link rel="canonical" href="https://craighooper.xyz/">
@@ -26,7 +28,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-  <link rel="stylesheet" href="/styles.css?v=2">
+  <link rel="stylesheet" href="/styles.css?v=3">
   <script src="/assets/avatars.js" defer></script>
 
   <script type="application/ld+json">
@@ -53,7 +55,11 @@
   <main class="avatars" id="avatars">
     <h1 class="visually-hidden">Craig Hooper. Product Designer. Ottawa, Canada.</h1>
     <button class="avatar-btn" type="button" aria-label="Craig Hooper. Add another avatar." data-cuelume-hover="sparkle">
-      <img src="/assets/avatar.png?v=2" alt="" width="48" height="48" draggable="false">
+      <picture>
+        <!-- the same drawing in white; a separate file so copies need no CSS filter -->
+        <source srcset="/assets/avatar-inverted.png" media="(prefers-color-scheme: dark)">
+        <img src="/assets/avatar.png?v=2" alt="" width="48" height="48" draggable="false">
+      </picture>
     </button>
   </main>
   <p class="visually-hidden" id="avatar-count" role="status"></p>

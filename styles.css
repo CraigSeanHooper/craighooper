@@ -1,4 +1,5 @@
-/* Homepage and 404 (Figma: 404-desktop 2836:364, 404-mobile 2836:375). Typography mode: Melange + Parabole. Light only (no dark mode). */
+/* Homepage and 404 (Figma: 404-desktop 2836:364, 404-mobile 2836:375). Typography mode: Melange + Parabole. The homepage follows the device's
+   light or dark setting (Foundations Colour); the 404 looks the same in both. */
 
 /* ---------------- FONTS ---------------- */
 @font-face {
@@ -69,9 +70,27 @@
   /* blob artwork: the large mass (the accents never change) */
   --blob-mass: #000000;
 }
+
+/* Dark: follows the device's setting (Foundations Colour, Dark mode). Only on pages whose
+   <html> has the light-dark class, so the 404 stays as it is. */
+@media (prefers-color-scheme: dark) {
+  .light-dark {
+    --text-primary:   var(--colour-neutral-10);
+    --text-secondary: var(--colour-neutral-20);
+    --icon-primary:   var(--colour-neutral-20);
+    --icon-hover:     var(--colour-neutral-10);
+    --icon-link:       var(--colour-blue-light);
+    --icon-link-hover: var(--colour-blue-light-hover);
+    --surface-page:   var(--colour-neutral-90);
+    --surface-avatar: var(--colour-neutral-90);
+    --border-focus:   var(--colour-neutral-10);
+  }
+}
+
 /* ---------------- BASE ---------------- */
 * { box-sizing: border-box; }
 html { color-scheme: light; background: var(--surface-page); }
+html.light-dark { color-scheme: light dark; }
 body {
   margin: 0;
   min-height: 100vh;
