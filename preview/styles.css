@@ -219,6 +219,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .social { gap: var(--space-200); }
   .icon-link { width: var(--icon-md); height: var(--icon-md); }
   .icon-link.cosmos { width: var(--icon-lg); height: var(--icon-lg); }
+  .icon-link.live-link { width: var(--icon-lg); height: var(--icon-lg); } /* the eye stays icon/lg: it looks smaller than the others */
   :root { --photo-size: 144px; } /* the photo, Figma 144 × 144 on mobile */
 }
 
