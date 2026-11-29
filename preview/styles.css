@@ -151,7 +151,7 @@ h1, p { margin: 0; }
 .icon-link.cosmos { width: var(--icon-xl); height: var(--icon-xl); background: var(--surface-raised); border-radius: var(--radius-full); }
 
 /* text links: underlined, text/secondary; text/primary on hover */
-a.body-semibold-lg { text-decoration: underline; text-underline-offset: auto; border-radius: var(--radius-xs); }
+a.body-semibold-lg { text-decoration: underline; text-decoration-thickness: 10%; text-underline-offset: 14%; border-radius: var(--radius-xs); }
 @media (hover: hover) {
   a.body-semibold-lg:hover { color: var(--text-primary); }
   .icon-link:hover { color: var(--icon-hover); }
