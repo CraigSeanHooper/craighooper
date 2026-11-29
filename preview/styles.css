@@ -100,7 +100,7 @@ h1, p { margin: 0; }
 }
 /* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
 .body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
-.headline, .site-headline { color: var(--text-primary); } /* same style as the links, darker */
+.site-headline { color: var(--text-primary); }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the middle (headline
@@ -118,7 +118,6 @@ h1, p { margin: 0; }
   padding: var(--space-500);
 }
 .bottom { display: contents; }
-.stacked-break { display: none; } /* the headline breaks after "in" only when stacked, as in mobile-11 */
 .headline { grid-area: head; justify-self: center; align-self: start; text-align: center; }
 .middle   { grid-area: middle; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-500); }
 .intro    { text-align: center; }
@@ -190,8 +189,8 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 @keyframes avatar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
 /* ---------------- NARROWER: the mobile arrangement ---------------- */
-/* Below 960 the bottom row no longer fits side by side, so everything stacks under the
-   photo as on mobile: headline, links (space/100), then email (space/500). */
+/* Below 960 the bottom row no longer fits side by side, so it goes to the mobile layout: the
+   small line sits above the h1, and links then email (space/500) stack under the photo. */
 /* A column instead of the grid: the empty space above the photo and the bottom block share
    the height equally, but on short screens (e.g. a HomeView) the space above gives way first,
    so the page fits without scrolling and the corners stay on screen. */
@@ -203,10 +202,9 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
     flex: 1 1 0;
     display: flex; flex-direction: column; justify-content: flex-end;
   }
-  .headline { justify-self: auto; text-align: left; margin-top: var(--space-500); } /* keeps space/500 under the photo on short screens */
-  .stacked-break { display: inline; }
+  .headline { align-self: center; margin-bottom: var(--space-500); } /* same gap as h1 to photo */
   .links, .email { align-self: flex-start; }
-  .links { margin-top: var(--space-100); }
+  .links { margin-top: var(--space-500); } /* keeps space/500 under the photo on short screens */
   .email { margin-top: var(--space-500); }
 }
 
@@ -214,6 +212,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 @media (max-width: 820px) {
   .page { padding: var(--space-300); }
   .h1 { font-size: var(--font-size-24); line-height: var(--line-height-26); }
+  .headline { margin-bottom: var(--space-300); }
   .middle { gap: var(--space-300); }
   .wide-break { display: none; } /* on mobile the headline wraps on its own */
   .body-semibold-lg { font-size: var(--font-size-16); line-height: var(--line-height-20); }
@@ -272,9 +271,9 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
   .avatar-wrap, .social, .site-headline { translate: none; animation-name: fade; animation-delay: 0.04s; }
-  .intro    { animation-delay: 0.10s; }
-  .photo    { animation-delay: 0.18s; }
-  .headline { animation-delay: 0.26s; }
+  .headline { animation-delay: 0.10s; }
+  .intro    { animation-delay: 0.18s; }
+  .photo    { animation-delay: 0.26s; }
   .links    { animation-delay: 0.34s; }
   .email    { animation-delay: 0.42s; }
   .description { animation-delay: 0.10s; }
