@@ -23,8 +23,8 @@
   --font-weight-semibold: 600;
 
   --space-25: 2px; --space-50: 4px; --space-100: 8px; --space-200: 12px; --space-300: 16px;
-  --space-400: 20px; --space-500: 24px;
-  --radius-none: 0px; --radius-xs: 4px; --radius-md: 12px; --radius-full: 64px;
+  --space-400: 20px; --space-500: 24px; --space-600: 32px; --space-900: 64px;
+  --radius-none: 0px; --radius-xs: 4px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 64px;
   --stroke-md: 2px;
 
   --font-size-16: 16px; --font-size-20: 20px; --font-size-24: 24px;
@@ -34,6 +34,12 @@
   --icon-md: 20px; --icon-lg: 24px; --icon-xl: 32px;
   --avatar-sm: 32px; --avatar-lg: 48px;
   --photo-size: 240px;   /* the photo (Figma 240 × 240 on desktop, 144 × 144 on mobile) */
+}
+
+/* shadows (Foundations effect styles), as filters so they follow the pictures' own rounded corners */
+:root {
+  --shadow-xs: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.048)) drop-shadow(2px 3px 3px rgb(0 0 0 / 0.036)) drop-shadow(4px 7px 4px rgb(0 0 0 / 0.024)) drop-shadow(8px 13px 5px rgb(0 0 0 / 0.006));
+  --shadow-sm: drop-shadow(1px 1px 2.25px rgb(0 0 0 / 0.048)) drop-shadow(3px 5px 5.25px rgb(0 0 0 / 0.036)) drop-shadow(8px 12px 6.75px rgb(0 0 0 / 0.024)) drop-shadow(14px 22px 8.25px rgb(0 0 0 / 0.006));
 }
 
 /* ---------------- SEMANTIC ---------------- */
@@ -80,7 +86,7 @@ body {
   font-size-adjust: from-font;   /* the fallback font matches Melange's size while it loads */
   -webkit-font-smoothing: antialiased;
 }
-h1 { margin: 0; }
+h1, p { margin: 0; }
 
 /* ---------------- TEXT STYLES ---------------- */
 /* body-semibold/xl 24/28 → /sm 20/24; body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
@@ -206,20 +212,60 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   :root { --photo-size: 144px; } /* the photo, Figma 144 × 144 on mobile */
 }
 
+/* ---------------- PROJECT PAGES ---------------- */
+/* Figma: desktop-11 - project - sitewatcher (3644:412), mobile (3652:223) */
+:root { --project-top: 192px; --project-width: 970px; --description-width: 770px; } /* Figma frame sizes */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.site-headline { position: absolute; top: var(--space-500); left: 0; right: 0; text-align: center; pointer-events: none; }
+.project {
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-600);
+  padding: var(--project-top) var(--space-500) var(--space-900);
+}
+.description { max-width: var(--description-width); text-align: center; }
+.screens { width: 100%; max-width: var(--project-width); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); }
+/* panels keep the Figma shape at any width, and the pictures scale inside them */
+.panel { position: relative; aspect-ratio: 473 / 520; overflow: clip; background: var(--surface-raised); border-radius: var(--radius-lg); }
+.panel-wide { grid-column: 1 / -1; aspect-ratio: 970 / 640; }
+.shot { position: absolute; left: 50%; top: 50%; translate: -50% -50%; filter: var(--shadow-xs); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot-menu-bar { width: calc(780 / 970 * 100%); filter: var(--shadow-sm); }
+.shot-menu-bar img { aspect-ratio: 780 / 512; object-fit: cover; border-radius: var(--radius-sm); }
+.shot-menu     { width: calc(300 / 473 * 100%); }
+.shot-settings { width: calc(397 / 473 * 100%); }
+.shot-notification { width: calc(340 / 473 * 100%); top: calc(96 / 520 * 100%); translate: -50% 0; }
+.shot-menu-empty   { width: calc(322 / 473 * 100%); top: calc(216 / 520 * 100%); translate: -50% 0; }
+.shot-add-site { width: calc(362 / 473 * 100%); }
+
+@media (max-width: 820px) {
+  .site-headline { display: none; } /* on mobile it belongs to the homepage only */
+  .project {
+    gap: var(--space-500);
+    /* the avatar row (avatar, space/100 around it, space/300 below), then space/600 */
+    padding: calc(var(--avatar-sm) + 2 * var(--space-100) + var(--space-300) + var(--space-600)) var(--space-500) var(--space-600);
+  }
+  .screens { grid-template-columns: 1fr; gap: var(--space-300); }
+  .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
+  .panel-wide { aspect-ratio: 354 / 234; }
+  .shot-menu-bar { filter: var(--shadow-xs); }
+  .shot-menu-bar img { border-radius: var(--radius-xs); }
+}
+
 /* ---------------- Load-in animation (same feel as the homepage) ---------------- */
 /* Everything fades in and rises space/100, one after another. The avatar and social
    icons only fade, so the corners always land exactly in place. */
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-wrap, .social, .photo, .headline, .links, .email {
+  .avatar-wrap, .social, .photo, .headline, .links, .email, .site-headline, .description, .screens {
     opacity: 0;
     translate: 0 var(--space-100);
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
-  .avatar-wrap, .social { translate: none; animation-name: fade; animation-delay: 0.04s; }
+  .avatar-wrap, .social, .site-headline { translate: none; animation-name: fade; animation-delay: 0.04s; }
   .photo    { animation-delay: 0.10s; }
   .headline { animation-delay: 0.18s; }
   .links    { animation-delay: 0.26s; }
   .email    { animation-delay: 0.34s; }
+  .description { animation-delay: 0.10s; }
+  .screens     { animation-delay: 0.18s; }
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
   @keyframes fade { to { opacity: 1; } }
 }
