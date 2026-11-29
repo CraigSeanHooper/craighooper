@@ -98,8 +98,8 @@ h1, p { margin: 0; }
   font-size: var(--font-size-32); line-height: var(--line-height-34); color: var(--text-primary);
   font-feature-settings: "ss08", "ss10";
 }
-/* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
-.body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
+/* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px). ss10 Round Punctuation */
+.body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); font-feature-settings: "ss10"; }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the middle (headline
