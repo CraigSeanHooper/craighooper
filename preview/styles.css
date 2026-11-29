@@ -246,6 +246,27 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 .shot-menu-empty   { width: calc(322 / 473 * 100%); top: calc(216 / 520 * 100%); translate: -50% 0; }
 .shot-add-site { width: calc(362 / 473 * 100%); }
 
+/* Texture generator (3660:177, mobile 3660:231). Its first panel is a painting; the picture on it has no shadow. */
+.panel-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shot-app { width: calc(780 / 970 * 100%); filter: none; }
+.shot-app img { border-radius: var(--radius-sm); }
+.shot-rail         { width: calc(64 / 473 * 100%);  left: calc(21 / 473 * 100%); top: calc(56 / 520 * 100%); translate: none; }
+.shot-rail img     { aspect-ratio: 64 / 747; }
+.shot-tool-panel   { width: calc(360 / 473 * 100%); left: calc(93 / 473 * 100%); top: calc(60 / 520 * 100%); translate: none; }
+.shot-mobile-panel { width: calc(360 / 473 * 100%); top: calc(110 / 520 * 100%); translate: -50% 0; }
+.shot-mobile-bar   { width: calc(360 / 473 * 100%); top: calc(350 / 520 * 100%); translate: -50% 0; }
+.shot-elements     { width: calc(400 / 473 * 100%); filter: none; }
+.results img { position: absolute; display: block; object-fit: cover; }
+.result-1 { left: calc(92 / 473 * 100%); top: calc(-11 / 520 * 100%); width: calc(208 / 473 * 100%); height: calc(208 / 520 * 100%); }
+.result-2 { left: calc(156 / 473 * 100%); top: calc(199 / 520 * 100%); width: calc(144 / 473 * 100%); height: calc(192 / 520 * 100%); }
+.result-3 { left: calc(302 / 473 * 100%); top: calc(-11 / 520 * 100%); width: calc(288 / 473 * 100%); height: calc(192 / 520 * 100%); }
+.result-4 { left: calc(302 / 473 * 100%); top: calc(183 / 520 * 100%); width: calc(212 / 473 * 100%); height: calc(144 / 520 * 100%); }
+.result-5 { left: calc(302 / 473 * 100%); top: calc(329 / 520 * 100%); width: calc(288 / 473 * 100%); height: calc(192 / 520 * 100%); }
+.result-6 { left: calc(-4 / 473 * 100%); top: calc(199 / 520 * 100%); width: calc(158 / 473 * 100%); height: calc(160 / 520 * 100%); }
+.result-7 { left: calc(156 / 473 * 100%); top: calc(393 / 520 * 100%); width: calc(144 / 473 * 100%); height: calc(146 / 520 * 100%); }
+.result-8 { left: calc(-1 / 473 * 100%); top: calc(361 / 520 * 100%); width: calc(155 / 473 * 100%); height: calc(232 / 520 * 100%); }
+.result-9 { left: calc(-210 / 473 * 100%); top: calc(-3 / 520 * 100%); width: calc(300 / 473 * 100%); height: calc(200 / 520 * 100%); }
+
 @media (max-width: 820px) {
   .site-headline { display: none; } /* on mobile it belongs to the homepage only */
   .project {
@@ -257,14 +278,15 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
   .panel-wide { aspect-ratio: 354 / 234; }
   .shot-menu-bar { filter: var(--shadow-xs); }
-  .shot-menu-bar img { border-radius: var(--radius-xs); }
+  .shot-menu-bar img, .shot-app img { border-radius: var(--radius-xs); }
+  .shot-elements { width: calc(311 / 354 * 100%); }
 }
 
 /* ---------------- Load-in animation (same feel as the homepage) ---------------- */
 /* Everything fades in and rises space/100, one after another. The avatar and social
    icons only fade, so the corners always land exactly in place. */
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-wrap, .social, .intro, .photo, .headline, .links, .email, .site-headline, .description, .screens {
+  .avatar-wrap, .social, .intro, .photo, .headline, .links, .email, .site-headline, .description, .live-link, .screens {
     opacity: 0;
     translate: 0 var(--space-100);
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
@@ -276,7 +298,9 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .links    { animation-delay: 0.34s; }
   .email    { animation-delay: 0.42s; }
   .description { animation-delay: 0.10s; }
-  .screens     { animation-delay: 0.18s; }
+  .live-link   { animation-delay: 0.18s; }
+  .description + .screens { animation-delay: 0.18s; }
+  .live-link + .screens   { animation-delay: 0.26s; }
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
   @keyframes fade { to { opacity: 1; } }
 }
