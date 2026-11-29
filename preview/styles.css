@@ -100,7 +100,6 @@ h1, p { margin: 0; }
 }
 /* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
 .body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
-.site-headline { color: var(--text-primary); }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the middle (headline
@@ -232,7 +231,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   display: flex; flex-direction: column; align-items: center; gap: var(--space-600);
   padding: var(--project-top) var(--space-500) var(--space-900);
 }
-.description { max-width: var(--description-width); text-align: center; }
+.description { max-width: var(--description-width); text-align: center; color: var(--text-primary); }
 .screens { width: 100%; max-width: var(--project-width); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); }
 /* panels keep the Figma shape at any width, and the pictures scale inside them */
 .panel { position: relative; aspect-ratio: 473 / 520; overflow: clip; background: var(--surface-raised); border-radius: var(--radius-lg); }
