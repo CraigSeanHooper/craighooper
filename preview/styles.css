@@ -27,9 +27,9 @@
   --radius-none: 0px; --radius-xs: 4px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 64px;
   --stroke-md: 2px;
 
-  --font-size-16: 16px; --font-size-20: 20px;
-  --line-height-20: 20px; --line-height-24: 24px;
-  --letter-spacing-0: 0px;
+  --font-size-16: 16px; --font-size-20: 20px; --font-size-24: 24px; --font-size-32: 32px;
+  --line-height-20: 20px; --line-height-24: 24px; --line-height-26: 26px; --line-height-34: 34px;
+  --letter-spacing-0: 0px; --letter-spacing-minus-1: -0.5px;
 
   --icon-md: 20px; --icon-lg: 24px; --icon-xl: 32px;
   --avatar-sm: 32px; --avatar-lg: 48px;
@@ -53,6 +53,9 @@
   --surface-avatar: var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
 
+  --font-family-heading: var(--font-family-melange);
+  --font-style-heading: var(--font-weight-semibold);
+  --letter-spacing-heading: var(--letter-spacing-minus-1);
   --font-family-body-strong: var(--font-family-melange);
   --font-style-body-semibold: var(--font-weight-semibold);
   --letter-spacing-body: var(--letter-spacing-0);
@@ -89,13 +92,19 @@ body {
 h1, p { margin: 0; }
 
 /* ---------------- TEXT STYLES ---------------- */
+/* h1/lg 32/34 → /sm 24/26 (step down at 820px). ss08 Alt R, ss10 Round Punctuation */
+.h1 {
+  font-family: var(--font-family-heading); font-weight: var(--font-style-heading); letter-spacing: var(--letter-spacing-heading);
+  font-size: var(--font-size-32); line-height: var(--line-height-34); color: var(--text-primary);
+  font-feature-settings: "ss08", "ss10";
+}
 /* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
 .body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
 .headline, .site-headline { color: var(--text-primary); } /* same style as the links, darker */
 
 /* ---------------- LAYOUT ---------------- */
-/* Like the Figma auto layout: equal space above and below the photo, so it sits dead
-   centre. Desktop: headline at the top, links bottom left, email bottom centre. */
+/* Like the Figma auto layout: equal space above and below the middle (headline
+   and photo), so the pair sits dead centre. Desktop: headline at the top, links bottom left, email bottom centre. */
 .page {
   min-height: 100vh;
   min-height: 100dvh;
@@ -104,14 +113,15 @@ h1, p { margin: 0; }
   grid-template-rows: 1fr auto 1fr;
   grid-template-areas:
     "head  head   head"
-    "photo photo  photo"
+    "middle middle middle"
     "links email .";
   padding: var(--space-500);
 }
 .bottom { display: contents; }
 .stacked-break { display: none; } /* the headline breaks after "in" only when stacked, as in mobile-11 */
 .headline { grid-area: head; justify-self: center; align-self: start; text-align: center; }
-.photo    { grid-area: photo; justify-self: center; }
+.middle   { grid-area: middle; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-500); }
+.intro    { text-align: center; }
 .links    { grid-area: links; align-self: end; }
 .email    { grid-area: email; align-self: end; }
 
@@ -188,7 +198,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 @media (max-width: 960px) {
   .page { display: flex; flex-direction: column; }
   .page::before { content: ""; flex: 1 1 0; }
-  .photo { align-self: center; }
+  .middle { align-self: center; }
   .bottom {
     flex: 1 1 0;
     display: flex; flex-direction: column; justify-content: flex-end;
@@ -203,6 +213,9 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 /* ---------------- MOBILE (≤820px) ---------------- */
 @media (max-width: 820px) {
   .page { padding: var(--space-300); }
+  .h1 { font-size: var(--font-size-24); line-height: var(--line-height-26); }
+  .middle { gap: var(--space-300); }
+  .wide-break { display: none; } /* on mobile the headline wraps on its own */
   .body-semibold-lg { font-size: var(--font-size-16); line-height: var(--line-height-20); }
   .avatar-btn img { width: var(--avatar-sm); height: var(--avatar-sm); }
   .social { gap: var(--space-200); }
@@ -253,16 +266,17 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 /* Everything fades in and rises space/100, one after another. The avatar and social
    icons only fade, so the corners always land exactly in place. */
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-wrap, .social, .photo, .headline, .links, .email, .site-headline, .description, .screens {
+  .avatar-wrap, .social, .intro, .photo, .headline, .links, .email, .site-headline, .description, .screens {
     opacity: 0;
     translate: 0 var(--space-100);
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
   }
   .avatar-wrap, .social, .site-headline { translate: none; animation-name: fade; animation-delay: 0.04s; }
-  .photo    { animation-delay: 0.10s; }
-  .headline { animation-delay: 0.18s; }
-  .links    { animation-delay: 0.26s; }
-  .email    { animation-delay: 0.34s; }
+  .intro    { animation-delay: 0.10s; }
+  .photo    { animation-delay: 0.18s; }
+  .headline { animation-delay: 0.26s; }
+  .links    { animation-delay: 0.34s; }
+  .email    { animation-delay: 0.42s; }
   .description { animation-delay: 0.10s; }
   .screens     { animation-delay: 0.18s; }
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
