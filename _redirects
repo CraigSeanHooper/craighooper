@@ -2,8 +2,10 @@
 /lab/collage     /lab/texture-generator/  301
 /lab/collage/*   /lab/texture-generator/  301
 
-# Claude's instruction files stay in the repo but aren't served
-/CLAUDE.md                       /404.html  404!
+# Build files stay in the repo but aren't served
 /netlify.toml                    /404.html  404!
 /scripts/*                       /404.html  404!
 
+# Where browsers and feed readers look for the icons by default
+/favicon.ico                     /assets/favicon.ico            200
+/apple-touch-icon.png            /assets/apple-touch-icon.png   200
