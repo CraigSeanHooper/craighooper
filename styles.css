@@ -1,4 +1,4 @@
-/* Homepage and 404 (Figma: 404-desktop 2836:364, 404-mobile 2836:375). Typography mode: Melange + Parabole. The homepage follows the device's
+/* Homepage and 404 (Figma: 404-desktop 2836:364, 404-mobile 2836:375). All text is KMR Melange Grotesk. The homepage follows the device's
    light or dark setting (Foundations Colour); the 404 looks the same in both. */
 
 /* ---------------- FONTS ---------------- */
@@ -8,8 +8,8 @@
   font-weight: 600; font-style: normal; font-display: swap;   /* SemiBold */
 }
 @font-face {
-  font-family: "Parabole";
-  src: url("/assets/fonts/Parabole-Regular.woff2") format("woff2");
+  font-family: "KMR Melange Grotesk";
+  src: url("/assets/fonts/KMRMelangeGrotesk-Regular.woff2") format("woff2");
   font-weight: 400; font-style: normal; font-display: swap;   /* Regular */
 }
 
@@ -27,7 +27,6 @@
   --colour-blue-light-hover: #a8c7fa;
 
   --font-family-melange: "KMR Melange Grotesk", system-ui, sans-serif;
-  --font-family-parabole: "Parabole", system-ui, sans-serif;
   --font-weight-regular: 400;
   --font-weight-semibold: 600;
 
@@ -59,10 +58,10 @@
   --surface-avatar: var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
 
-  /* Typography, Melange + Parabole mode */
+  /* Typography */
   --font-family-heading: var(--font-family-melange);
   --font-style-heading:  var(--font-weight-semibold);
-  --font-family-body:    var(--font-family-parabole);
+  --font-family-body:    var(--font-family-melange);
   --font-style-body:     var(--font-weight-regular);
   --letter-spacing-heading: var(--letter-spacing-minus-1);
   --letter-spacing-body:    var(--letter-spacing-0);
@@ -89,7 +88,7 @@
 
 /* ---------------- BASE ---------------- */
 * { box-sizing: border-box; }
-html { color-scheme: light; background: var(--surface-page); }
+html { color-scheme: light; background: var(--surface-page); font-feature-settings: "ss08" 1, "ss10" 1; }   /* Melange Alt R + Round Punctuation, on all text */
 html.light-dark { color-scheme: light dark; }
 body {
   margin: 0;
@@ -107,7 +106,7 @@ h1, p { margin: 0; font-weight: inherit; }
 
 /* ---------------- TEXT STYLES ---------------- */
 /* h1/lg 32/34 → /sm 24/26; body/sm/lg 14/20 → /sm 12/18 (steps down at 820px) */
-.h1 { font-size: var(--font-size-32); line-height: var(--line-height-34); color: var(--text-primary); text-wrap: balance; font-feature-settings: "ss08", "ss10"; }   /* Melange Alt R + Round Punctuation (Craig, 27 Nov 2026) */
+.h1 { font-size: var(--font-size-32); line-height: var(--line-height-34); color: var(--text-primary); text-wrap: balance; }
 .body-sm {
   font-family: var(--font-family-body); font-weight: var(--font-style-body); letter-spacing: var(--letter-spacing-body);
   font-size: var(--font-size-14); line-height: var(--line-height-18); color: var(--text-secondary);

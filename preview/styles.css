@@ -1,5 +1,5 @@
 /* Design 11 preview (Figma: desktop-11 3579:157, mobile-11 3597:165).
-   Typography mode: Melange + Parabole. Light and dark (Foundations Colour). */
+   All text is KMR Melange Grotesk. Light and dark (Foundations Colour). */
 
 /* ---------------- FONTS ---------------- */
 @font-face {
@@ -79,7 +79,7 @@
 
 /* ---------------- BASE ---------------- */
 * { box-sizing: border-box; }
-html { color-scheme: light dark; background: var(--surface-page); }
+html { color-scheme: light dark; background: var(--surface-page); font-feature-settings: "ss08" 1, "ss10" 1; }   /* Melange Alt R + Round Punctuation, on all text */
 body {
   margin: 0;
   background: var(--surface-page);
@@ -92,14 +92,13 @@ body {
 h1, p { margin: 0; }
 
 /* ---------------- TEXT STYLES ---------------- */
-/* h1/lg 32/34 → /sm 24/26 (step down at 820px). ss08 Alt R, ss10 Round Punctuation */
+/* h1/lg 32/34 → /sm 24/26 (step down at 820px) */
 .h1 {
   font-family: var(--font-family-heading); font-weight: var(--font-style-heading); letter-spacing: var(--letter-spacing-heading);
   font-size: var(--font-size-32); line-height: var(--line-height-34); color: var(--text-primary);
-  font-feature-settings: "ss08", "ss10";
 }
-/* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px). ss10 Round Punctuation */
-.body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); font-feature-settings: "ss10"; }
+/* body-semibold/lg 20/24 → /sm 16/20 (step down at 820px) */
+.body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the middle (headline

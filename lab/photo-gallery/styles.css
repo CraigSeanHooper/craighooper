@@ -13,8 +13,8 @@
 }
 
 @font-face {
-  font-family: "Parabole";
-  src: url("assets/fonts/Parabole-Regular.woff2") format("woff2");
+  font-family: "KMR Melange Grotesk";
+  src: url("assets/fonts/KMRMelangeGrotesk-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -72,7 +72,6 @@
   --colour-blue-mid: #3a6fd8;
   --colour-blue-mid-hover: #2b57ae;
 
-  --font-family-parabole: "Parabole";
   --font-family-melange: "KMR Melange Grotesk";
 
   --font-weight-regular: 400;
@@ -129,7 +128,7 @@
   --surface-avatar: var(--surface-page);
 
   --font-family-heading: var(--font-family-melange);   /* matches craighooper.xyz */
-  --font-family-body: var(--font-family-parabole);
+  --font-family-body: var(--font-family-melange);
 
   --font-style-heading: var(--font-weight-blank-semibold);
   --font-style-display: var(--font-weight-blank-semibold);
@@ -214,6 +213,7 @@ html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light dark;
   background: var(--surface-page);
+  font-feature-settings: "ss08" 1, "ss10" 1;   /* Melange Alt R + Round Punctuation, on all text */
 }
 
 body {
@@ -252,7 +252,7 @@ a {
 /* Class names match the Figma text style names. */
 
 .h1 {
-  font-feature-settings: "salt" 1;
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
   font-family: var(--font-family-heading), "Helvetica Neue", Arial, sans-serif;
   font-weight: var(--font-style-display);
   font-size: var(--font-size-32);
@@ -523,7 +523,7 @@ a {
   color: var(--text-on-dark);
   font-family: var(--font-family-body), system-ui, sans-serif;
   font-weight: var(--font-style-body);
-  font-feature-settings: "salt" 1, "ss08" 1;
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
   font-size: var(--font-size-14);
   line-height: var(--line-height-20);
   text-decoration: none;
