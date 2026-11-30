@@ -102,13 +102,15 @@ h1, p { margin: 0; }
 
 /* ---------------- LAYOUT ---------------- */
 /* Like the Figma auto layout: equal space above and below the middle (headline
-   and photo), so the pair sits dead centre. Desktop: headline at the top, links bottom left, email bottom centre. */
+   and photo), so the pair sits dead centre. Desktop: headline at the top, links bottom left, email bottom centre.
+   The page is exactly the window's height: once the empty space is used up, the photo shrinks, so nothing scrolls. */
 .page {
-  min-height: 100vh;
-  min-height: 100dvh;
+  --links-height: calc(3 * var(--line-height-24) + 2 * var(--space-25));   /* the three links; the row above the middle matches it */
+  height: 100vh;
+  height: 100dvh;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  grid-template-rows: 1fr auto 1fr;
+  grid-template-rows: minmax(var(--links-height), 1fr) minmax(0, auto) minmax(var(--links-height), 1fr);
   grid-template-areas:
     "head  head   head"
     "middle middle middle"
@@ -117,7 +119,7 @@ h1, p { margin: 0; }
 }
 .bottom { display: contents; }
 .headline { grid-area: head; justify-self: center; align-self: start; text-align: center; }
-.middle   { grid-area: middle; justify-self: center; display: flex; flex-direction: column; align-items: center; gap: var(--space-500); }
+.middle   { grid-area: middle; justify-self: center; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-500); }
 .intro    { text-align: center; }
 .links    { grid-area: links; align-self: end; }
 .email    { grid-area: email; align-self: end; }
@@ -125,7 +127,8 @@ h1, p { margin: 0; }
 /* the photo: square corners (radius/none) */
 .photo {
   display: block;
-  width: var(--photo-size); height: var(--photo-size);
+  flex: 0 1 var(--photo-size); min-height: 0;
+  width: auto; aspect-ratio: 1;   /* stays square as it shrinks */
   object-fit: cover;
   border-radius: var(--radius-none);
 }
@@ -195,7 +198,8 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 @media (max-width: 960px) {
   .page { display: flex; flex-direction: column; }
   .page::before { content: ""; flex: 1 1 0; }
-  .middle { align-self: center; }
+  .headline { flex: none; }
+  .middle { align-self: center; flex: 0 1 auto; }
   .bottom {
     flex: 1 1 0;
     display: flex; flex-direction: column; justify-content: flex-end;
