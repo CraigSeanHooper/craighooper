@@ -22,7 +22,7 @@
   --font-family-melange: "KMR Melange Grotesk", system-ui, sans-serif;
   --font-weight-semibold: 600;
 
-  --space-25: 2px; --space-50: 4px; --space-100: 8px; --space-200: 12px; --space-300: 16px;
+  --space-0: 0px; --space-25: 2px; --space-50: 4px; --space-100: 8px; --space-200: 12px; --space-300: 16px;
   --space-400: 20px; --space-500: 24px; --space-600: 32px; --space-900: 64px;
   --radius-none: 0px; --radius-xs: 4px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-full: 64px;
   --stroke-md: 2px;
@@ -101,26 +101,25 @@ h1, p { margin: 0; }
 .body-semibold-lg { font-size: var(--font-size-20); line-height: var(--line-height-24); color: var(--text-secondary); }
 
 /* ---------------- LAYOUT ---------------- */
-/* Like the Figma auto layout: equal space above and below the middle (headline
-   and photo), so the pair sits dead centre. Desktop: headline at the top, links bottom left, email bottom centre.
+/* Like the Figma auto layout: equal space above and below the photo, so it sits dead centre.
+   Desktop: headline and h1 at the top, links bottom left, email bottom centre.
    The page is exactly the window's height: once the empty space is used up, the photo shrinks, so nothing scrolls. */
 .page {
-  --links-height: calc(3 * var(--line-height-24) + 2 * var(--space-25));   /* the three links; the row above the middle matches it */
+  --page-padding: var(--space-500);
   height: 100vh;
   height: 100dvh;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  grid-template-rows: minmax(var(--links-height), 1fr) minmax(0, auto) minmax(var(--links-height), 1fr);
+  grid-template-rows: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   grid-template-areas:
-    "head  head   head"
+    "top   top    top"
     "middle middle middle"
     "links email .";
-  padding: var(--space-500);
+  padding: var(--page-padding);
 }
 .bottom { display: contents; }
-.headline { grid-area: head; justify-self: center; align-self: start; text-align: center; }
-.middle   { grid-area: middle; justify-self: center; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: var(--space-500); }
-.intro    { text-align: center; }
+.top      { grid-area: top; display: flex; flex-direction: column; align-items: center; gap: var(--space-300); padding-bottom: var(--space-500); text-align: center; }
+.middle   { grid-area: middle; justify-self: center; min-height: 0; display: flex; flex-direction: column; align-items: center; }
 .links    { grid-area: links; align-self: end; }
 .email    { grid-area: email; align-self: end; }
 
@@ -191,31 +190,29 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 
 /* ---------------- NARROWER: the mobile arrangement ---------------- */
 /* Below 960 the bottom row no longer fits side by side, so it goes to the mobile layout: the
-   small line sits above the h1, and links then email (space/500) stack under the photo. */
-/* A column instead of the grid: the empty space above the photo and the bottom block share
-   the height equally, but on short screens (e.g. a HomeView) the space above gives way first,
-   so the page fits without scrolling and the corners stay on screen. */
+   headline and h1 are centred between the top row and the photo, and links then email
+   (space/500) stack under the photo. */
 @media (max-width: 960px) {
-  .page { display: flex; flex-direction: column; }
-  .page::before { content: ""; flex: 1 1 0; }
-  .headline { flex: none; }
-  .middle { align-self: center; flex: 0 1 auto; }
-  .bottom {
-    flex: 1 1 0;
-    display: flex; flex-direction: column; justify-content: flex-end;
+  .page {
+    --row-height: calc(var(--avatar-lg) + 2 * var(--space-100));   /* the avatar and icons row */
+    grid-template-columns: 100%;
+    grid-template-areas: "top" "middle" "bottom";
   }
-  .headline { align-self: center; margin-bottom: var(--space-500); } /* same gap as h1 to photo */
-  .links, .email { align-self: flex-start; }
-  .links { margin-top: var(--space-500); } /* keeps space/500 under the photo on short screens */
-  .email { margin-top: var(--space-500); }
+  .top { justify-content: center; padding: var(--row-height) 0 var(--page-padding); }
+  .bottom {
+    grid-area: bottom;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+    gap: var(--space-500);
+    padding-top: var(--space-500);   /* keeps space/500 under the photo on short screens */
+  }
+  .links, .email { align-self: auto; }
 }
 
 /* ---------------- MOBILE (≤820px) ---------------- */
 @media (max-width: 820px) {
-  .page { padding: var(--space-300); }
+  .page { --page-padding: var(--space-300); --row-height: calc(var(--avatar-sm) + 2 * var(--space-100)); }
   .h1 { font-size: var(--font-size-24); line-height: var(--line-height-26); }
-  .headline { margin-bottom: var(--space-300); }
-  .middle { gap: var(--space-300); }
+  .top { gap: var(--space-100); }
   .wide-break { display: none; } /* on mobile the headline wraps on its own */
   .body-semibold-lg { font-size: var(--font-size-16); line-height: var(--line-height-20); }
   .avatar-btn img { width: var(--avatar-sm); height: var(--avatar-sm); }
@@ -223,6 +220,16 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .icon-link { width: var(--icon-md); height: var(--icon-md); }
   .icon-link.cosmos { width: var(--icon-lg); height: var(--icon-lg); }
   :root { --photo-size: 144px; } /* the photo, Figma 144 × 144 on mobile */
+}
+
+/* Short windows on the stacked layout: the lines tuck in closer so the photo keeps its room.
+   Where there's width, they sit between the avatar and the icons instead of under them. */
+@media (max-width: 960px) and (max-height: 500px) {
+  .page { --row-height: var(--space-400); }
+  .top { padding-bottom: var(--space-100); }
+}
+@media (min-width: 560px) and (max-width: 960px) and (max-height: 500px), (min-width: 821px) and (max-width: 960px) and (max-height: 640px) {
+  .page { --row-height: var(--space-0); }
 }
 
 /* ---------------- PROJECT PAGES ---------------- */
