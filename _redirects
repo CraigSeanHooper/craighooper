@@ -2,6 +2,10 @@
 /lab/collage     /lab/texture-generator/  301
 /lab/collage/*   /lab/texture-generator/  301
 
+# Where the site was before it became the homepage
+/preview     /         301
+/preview/*   /:splat   301
+
 # Build files stay in the repo but aren't served
 /netlify.toml                    /404.html  404!
 /scripts/*                       /404.html  404!
