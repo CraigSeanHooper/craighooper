@@ -272,6 +272,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 
 /* Photo gallery (3687:269, mobile 3687:453). Reuses the painting panel above; the phone runs off the bottom of its panel. */
 .shot-gallery-mobile { width: calc(300 / 473 * 100%); top: calc(64 / 520 * 100%); translate: -50% 0; }
+.shot-gallery-mobile img { border-radius: var(--radius-sm); }
 
 @media (max-width: 820px) {
   .site-headline { display: none; } /* on mobile it belongs to the homepage only */
@@ -284,7 +285,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
   .panel-wide { aspect-ratio: 354 / 234; }
   .shot-menu-bar { filter: var(--shadow-xs); }
-  .shot-menu-bar img, .shot-app img { border-radius: var(--radius-xs); }
+  .shot-menu-bar img, .shot-app img, .shot-gallery-mobile img { border-radius: var(--radius-xs); }
   .shot-elements { width: calc(311 / 354 * 100%); }
 }
 
