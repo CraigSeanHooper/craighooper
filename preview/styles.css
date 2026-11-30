@@ -185,7 +185,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
 .avatar-btn img { display: block; width: var(--avatar-lg); height: var(--avatar-lg); object-fit: cover; }
 .avatar-btn:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: calc(-1 * var(--stroke-md)); }
 @media (hover: hover) and (min-width: 821px) and (prefers-reduced-motion: no-preference) {
-  .avatar-btn:hover { animation: avatar-spin 0.55s cubic-bezier(0.7, 0, 0.3, 1); }
+  :root:not(.avatar-resting) .avatar-btn:hover { animation: avatar-spin 0.55s cubic-bezier(0.7, 0, 0.3, 1); }
 }
 @keyframes avatar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 
