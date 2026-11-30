@@ -77,8 +77,12 @@
       <div class="panel smooth-corners">
         <div class="shot shot-gallery-mobile"><img class="smooth-corners" src="/assets/photo-gallery/mobile-804.jpg" alt="The photo gallery on a phone, with one photo per row." width="804" height="1300" loading="lazy"></div>
       </div>
-      <!-- Last picture still to come -->
-      <div class="panel smooth-corners"></div>
+      <div class="panel smooth-corners">
+        <picture>
+          <source type="image/avif" srcset="/assets/photo-gallery/wall-946.avif 946w, /assets/photo-gallery/wall-1892.avif 1892w" sizes="(max-width: 820px) calc(100vw - 48px), 473px">
+          <img class="panel-fill" src="/assets/photo-gallery/wall-946.png" alt="The gallery’s photos, shown small in rows that run off every edge." width="946" height="1040" loading="lazy">
+        </picture>
+      </div>
     </div>
   </main>
 
