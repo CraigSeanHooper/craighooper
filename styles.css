@@ -232,6 +232,13 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   .page { --row-height: var(--space-0); }
 }
 
+/* Tiny windows: too little room left for the photo, so it goes entirely, and the lines sit clear of the avatar. */
+@media (max-width: 559.98px) and (max-height: 320px) {
+  .photo { display: none; }
+  .page { --row-height: var(--space-500); }
+  .top { padding-bottom: var(--space-0); }
+}
+
 /* ---------------- PROJECT PAGES ---------------- */
 /* Figma: desktop-11 - project - sitewatcher (3644:412), mobile (3652:223) */
 :root { --project-top: 192px; --project-width: 970px; --description-width: 770px; } /* Figma frame sizes */
