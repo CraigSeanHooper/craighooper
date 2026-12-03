@@ -1,11 +1,10 @@
 {
-  "headline": "Working on digital modernization at Canadian Blood Services",
-  "bio": [
-    "I began building interfaces at the outset of the web, and at each evolution over the past 25 years, I have adapted my skillset to match. I work on design systems and component libraries, with the aim of promoting consistency, and a systems-based workflow."
-  ],
-  "email": "craigseanhooper@gmail.com",
+  "headline": "Designer based in Ottawa, Canada",
+  "intro": "Working on digital modernization\nfor Canadian Blood Services",
+  "email": "hello@craighooper.xyz",
   "social": {
     "twitter": "https://x.com/craigseanhooper",
-    "instagram": "https://www.instagram.com/craighooper"
+    "instagram": "https://www.instagram.com/craighooper",
+    "cosmos": "https://www.cosmos.so/craighooper"
   }
 }

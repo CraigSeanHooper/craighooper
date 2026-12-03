@@ -1,7 +1,7 @@
-# Build the photo gallery (its photo list and page text). The site is still plain
-# files: this step is the whole build. If it fails, the deploy stops and the last
-# good version stays live. (scripts/bake-home-text.py used to fill in the homepage
-# text; the homepage has no text for now, so it's not run.)
+# Each deploy fills in the Pages CMS text (scripts/bake-site-text.py), then builds
+# the photo gallery (its photo list and page text). The site is still plain files:
+# these steps are the whole build. If either fails, the deploy stops and the last
+# good version stays live.
 [build]
   publish = "."
-  command = "python3 scripts/build-photo-gallery.py"
+  command = "python3 scripts/bake-site-text.py && python3 scripts/build-photo-gallery.py"
