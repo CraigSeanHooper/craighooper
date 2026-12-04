@@ -38,21 +38,21 @@
       --text-secondary: #4d4d4d;         /* text/secondary */
       --text-muted: #808080;             /* text/muted */
       --icon-disabled: #b3b3b3;          /* icon/disabled */
-      --icon-primary: #333333;           /* icon/primary: neutral 80 (11 November) */
-      --surface-avatar: #ffffff;         /* surface/avatar */
+      --icon-primary-default: #333333;   /* icon/primary/default: neutral 80 */
       --surface-accent: #fffbc6;         /* surface/accent: the only colour, "you are here" */
       --text-on-accent: #1a1a1a;         /* text/on-accent */
-      --control-fill-hover: #e6e6e6;     /* control/fill/hover */
-      --control-fill-field: #ffffff;     /* control/fill/field */
-      --control-fill-on-panel: #f2f2f2;  /* control/fill/on-panel */
+      --surface-button-secondary-hover: #e6e6e6;     /* surface/button/secondary/hover */
+      --surface-field: #ffffff;                      /* surface/field */
+      --surface-button-secondary-default: #f2f2f2;   /* surface/button/secondary/default */
       --border-focus: #1a1a1a;           /* border/focus */
       --border-selected: #1a1a1a;        /* border/selected: the preset in use */
-      --control-switch-track-on: #1a1a1a;   /* control/switch/track-on: the slider's fill */
-      --control-segment-track: #e6e6e6;  /* control/segment/track */
+      --surface-switch-on: #1a1a1a;      /* surface/switch-on: the slider's fill */
+      --surface-segment-track: #e6e6e6;  /* surface/segment-track */
       --surface-scrim: rgba(0, 0, 0, 0.8);   /* surface/scrim */
-      --surface-action: #333333;         /* surface/action */
-      --surface-action-hover: #1a1a1a;   /* surface/action-hover */
-      --text-on-action: #ffffff;         /* text/on-action */
+      --surface-button-primary-default: #333333;   /* surface/button/primary/default */
+      --surface-button-primary-hover: #1a1a1a;     /* surface/button/primary/hover */
+      --surface-tooltip: #333333;                  /* surface/tooltip */
+      --text-inverse: #ffffff;                     /* text/inverse */
       --drop-outline: oklch(0.55 0.2 264);   /* thin blue outline while a photo is dragged in */
 
       --space-50: 4px; --space-100: 8px; --space-150: 12px; --space-200: 16px; --space-250: 20px; --space-300: 24px; --space-400: 32px; --space-500: 40px;
@@ -91,7 +91,7 @@
       --dialog-width: 379px;
 
       /* mobile (below 1024): bottom bar and sheets, designed at 390 */
-      --control-fill-open: #cccccc;      /* control/fill/open: the sheet grabber */
+      --surface-grabber: #cccccc;        /* surface/grabber: the sheet grabber */
       --header-height: calc(var(--space-100) + var(--avatar-sm) + var(--space-200));         /* avatar 8 in, then 16 clear: 56 */
       --bar-height: calc(var(--space-150) * 2 + var(--rail-button) + var(--stroke-sm));      /* 65, plus the phone's safe area */
       --sheet-height: 236px;             /* every phone menu (Craig, 9 November: 314 until the colour fields were hidden) */
@@ -174,19 +174,19 @@
     .rail-btn {
       --sq-line: transparent; --sq-fill: transparent;
       display: grid; place-items: center; width: var(--rail-button); height: var(--rail-button); padding: 0;
-      color: var(--icon-primary); cursor: pointer;
+      color: var(--icon-primary-default); cursor: pointer;
     }
-    @media (hover: hover) { .rail-btn:hover { --sq-line: var(--control-fill-hover); --sq-fill: var(--control-fill-hover); } }
+    @media (hover: hover) { .rail-btn:hover { --sq-line: var(--surface-button-secondary-hover); --sq-fill: var(--surface-button-secondary-hover); } }
     .rail-btn[aria-expanded="true"], .rail-btn[aria-expanded="true"]:hover { --sq-line: var(--surface-accent); --sq-fill: var(--surface-accent); color: var(--text-on-accent); }
     .rail-btn.outline { --sq-line: var(--border-subtle); --sq-fill: var(--surface-page); }   /* Choose photo starts the process */
-    @media (hover: hover) { .rail-btn.outline:hover { --sq-fill: var(--control-fill-hover); } }
+    @media (hover: hover) { .rail-btn.outline:hover { --sq-fill: var(--surface-button-secondary-hover); } }
     .rail-btn:disabled, .rail-btn:disabled:hover { --sq-line: transparent; --sq-fill: transparent; color: var(--icon-disabled); cursor: default; }
 
     /* ---------- avatar: top of the rail ---------- */
     /* avatar/static Size=Small: a 32 circle, the drawing itself, no padding. A full circle: no smoothing */
     .avatar {
       display: grid; place-items: center; width: var(--avatar-sm); height: var(--avatar-sm);
-      border-radius: var(--radius-full); background: var(--surface-avatar);
+      border-radius: var(--radius-full); background: var(--surface-page);
     }
     .avatar-mobile { display: none; }
     .avatar img { display: block; width: var(--avatar-sm); height: var(--avatar-sm); }
@@ -263,15 +263,15 @@
 
     /* buttons: 46 tall, grey with an outline; .btn-action is the dark grey one. Labels: interface/body/sm/lg */
     .btn {
-      --sq-line: var(--border-subtle); --sq-fill: var(--control-fill-on-panel);
+      --sq-line: var(--border-subtle); --sq-fill: var(--surface-button-secondary-default);
       display: inline-flex; align-items: center; justify-content: center; gap: var(--space-100);
       height: var(--button-height); padding: 0 var(--space-200); cursor: pointer; white-space: nowrap;
       font-size: var(--font-size-14); line-height: var(--line-height-20); font-weight: 400;
     }
-    @media (hover: hover) { .btn:hover { --sq-fill: var(--control-fill-hover); } }
+    @media (hover: hover) { .btn:hover { --sq-fill: var(--surface-button-secondary-hover); } }
     .btn:disabled { opacity: 0.45; cursor: default; }
-    .btn-action { --sq-line: var(--surface-action); --sq-fill: var(--surface-action); color: var(--text-on-action); }
-    @media (hover: hover) { .btn-action:hover { --sq-line: var(--surface-action-hover); --sq-fill: var(--surface-action-hover); } }
+    .btn-action { --sq-line: var(--surface-button-primary-default); --sq-fill: var(--surface-button-primary-default); color: var(--text-inverse); }
+    @media (hover: hover) { .btn-action:hover { --sq-line: var(--surface-button-primary-hover); --sq-fill: var(--surface-button-primary-hover); } }
 
     /* tabs (colour mode, format): plain text; the selected one sits on the yellow */
     .tabs { display: flex; gap: var(--space-50); }
@@ -288,9 +288,9 @@
        sits on top, invisible, for the mouse and keyboard; touch is handled by effects.js. */
     .bar {
       position: relative; display: block; height: var(--slider-bar);
-      border-radius: var(--radius-full); background: var(--control-segment-track);
+      border-radius: var(--radius-full); background: var(--surface-segment-track);
     }
-    .bar-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: var(--radius-full); background: var(--control-switch-track-on); }
+    .bar-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: var(--radius-full); background: var(--surface-switch-on); }
     .bar input[type="range"] {
       -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
       margin: 0; opacity: 0; cursor: pointer;
@@ -335,7 +335,7 @@
     .colour-field { display: contents; }
     .colour-field[hidden] { display: none; }
     .input {
-      --sq-fill: var(--control-fill-field);
+      --sq-fill: var(--surface-field);
       display: inline-flex; align-items: center; gap: var(--space-100);
       height: var(--control-height); padding: 0 var(--space-100) 0 var(--space-50);
     }
@@ -369,9 +369,9 @@
     .tooltip.on { opacity: 1; pointer-events: auto; }   /* the pointer can rest on it without it vanishing */
     .tooltip.instant { transition: none; }
     .tooltip-box {
-      --sq-line: var(--surface-action); --sq-fill: var(--surface-action);   /* radius/sm (8px), the .sq default */
+      --sq-line: var(--surface-tooltip); --sq-fill: var(--surface-tooltip);   /* radius/sm (8px), the .sq default */
       display: block; padding: var(--space-50) var(--space-150); white-space: nowrap;
-      color: var(--text-on-action); font-size: var(--font-size-12); line-height: var(--line-height-18); font-weight: 400;   /* interface/body/xs/lg */
+      color: var(--text-inverse); font-size: var(--font-size-12); line-height: var(--line-height-18); font-weight: 400;   /* interface/body/xs/lg */
     }
 
     .start { display: flex; flex-direction: column; align-items: center; gap: var(--space-200); }
@@ -463,7 +463,7 @@
       .panel-head { display: none; }   /* phones close the sheet by its icon or a swipe */
       .grabber {
         display: block; visibility: hidden; flex: none; width: var(--grabber-width); height: var(--grabber-height); margin: 0 auto;
-        border-radius: calc(var(--grabber-height) / 2); background: var(--control-fill-open);
+        border-radius: calc(var(--grabber-height) / 2); background: var(--surface-grabber);
       }
       .panel[data-closing], .dialog-wrap[data-closing] { pointer-events: none; }   /* sliding away: taps go through (effects.js slides the sheets) */
       .dialog-wrap::backdrop { background: transparent; }   /* no overlay behind the phone sheet */
