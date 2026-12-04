@@ -35,11 +35,9 @@
 /* ---------------- SEMANTIC ---------------- */
 :root {
   --text-primary:   var(--colour-neutral-90);
-  --text-on-dark:   var(--colour-neutral-0);
-  --icon-link:       var(--colour-blue-dark);
-  --icon-link-hover: var(--colour-blue-dark-hover);
+  --icon-link-default: var(--colour-blue-dark);
+  --icon-link-hover:   var(--colour-blue-dark-hover);
   --surface-page:   var(--colour-neutral-0);
-  --surface-avatar: var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
 
   /* Typography */
@@ -56,10 +54,9 @@
 @media (prefers-color-scheme: dark) {
   .light-dark {
     --text-primary:   var(--colour-neutral-10);
-    --icon-link:       var(--colour-blue-light);
-    --icon-link-hover: var(--colour-blue-light-hover);
+    --icon-link-default: var(--colour-blue-light);
+    --icon-link-hover:   var(--colour-blue-light-hover);
     --surface-page:   var(--colour-neutral-90);
-    --surface-avatar: var(--colour-neutral-90);
     --border-focus:   var(--colour-neutral-10);
   }
 }
@@ -104,7 +101,7 @@ h1, p { margin: 0; font-weight: inherit; }
   display: grid; place-items: center;
   border: 0; padding: 0;   /* the circle is the drawing itself, no padding (Foundations, 28 Nov 2026) */
   border-radius: var(--radius-full);
-  background: var(--surface-avatar);
+  background: var(--surface-page);
   cursor: pointer;
   touch-action: manipulation;   /* quick taps don't zoom */
   user-select: none; -webkit-user-select: none;
@@ -142,7 +139,6 @@ h1, p { margin: 0; font-weight: inherit; }
     url("/assets/bg-404-desktop.jpg") type("image/jpeg")
   );
 }
-.notfound:focus-visible { outline: var(--stroke-md) solid var(--text-on-dark); outline-offset: calc(-1 * (var(--stroke-md) + var(--space-50))); }
 /* blobs: 570 × 320 at 128, 192 in the 1600 × 940 frame. The photo is "cover", so the face moves
    with the screen shape; positions are kept as shares of the screen to stay over it. */
 .notfound-page .blobs { position: absolute; aspect-ratio: 570 / 320; top: calc(192 / 940 * 100%); left: calc(128 / 1600 * 100%); width: calc(570 / 1600 * 100%); }

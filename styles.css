@@ -46,11 +46,10 @@
 :root {
   --text-primary:   var(--colour-neutral-90);
   --text-secondary: var(--colour-neutral-70);
-  --icon-primary:   var(--colour-neutral-80);
-  --icon-hover:     var(--colour-neutral-90);
+  --icon-primary-default: var(--colour-neutral-80);
+  --icon-primary-hover:   var(--colour-neutral-90);
   --surface-page:   var(--colour-neutral-0);
   --surface-raised: var(--colour-neutral-5);
-  --surface-avatar: var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
 
   --font-family-heading: var(--font-family-melange);
@@ -66,11 +65,10 @@
   :root {
     --text-primary:   var(--colour-neutral-10);
     --text-secondary: var(--colour-neutral-20);
-    --icon-primary:   var(--colour-neutral-20);
-    --icon-hover:     var(--colour-neutral-10);
+    --icon-primary-default: var(--colour-neutral-20);
+    --icon-primary-hover:   var(--colour-neutral-10);
     --surface-page:   var(--colour-neutral-90);
     --surface-raised: var(--colour-neutral-95);
-    --surface-avatar: var(--colour-neutral-90);
     --border-focus:   var(--colour-neutral-10);
   }
   /* the avatar is black line art on a transparent background; flip it to white */
@@ -140,7 +138,7 @@ h1, p { margin: 0; }
 .icon-link {
   position: relative; display: block;
   width: var(--icon-lg); height: var(--icon-lg);
-  color: var(--icon-primary);
+  color: var(--icon-primary-default);
   border-radius: var(--radius-xs); --ring-gap: var(--space-50);
 }
 .icon-link::before { content: ""; position: absolute; inset: calc(-1 * var(--space-50)); } /* easier to hit */
@@ -155,7 +153,7 @@ h1, p { margin: 0; }
 a.body-semibold-lg { text-decoration: underline; text-decoration-thickness: 10%; text-underline-offset: 14%; border-radius: var(--radius-xs); }
 @media (hover: hover) {
   a.body-semibold-lg:hover { color: var(--text-primary); }
-  .icon-link:hover { color: var(--icon-hover); }
+  .icon-link:hover { color: var(--icon-primary-hover); }
 }
 a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--space-50); }
 
@@ -178,7 +176,7 @@ a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-
   display: grid; place-items: center;
   border: 0; padding: 0;   /* the circle is the drawing itself, no padding (Foundations, 28 Nov 2026) */
   border-radius: var(--radius-full);
-  background: var(--surface-avatar);
+  background: var(--surface-page);
   cursor: pointer;
 }
 .avatar-btn img { display: block; width: var(--avatar-lg); height: var(--avatar-lg); object-fit: cover; }
