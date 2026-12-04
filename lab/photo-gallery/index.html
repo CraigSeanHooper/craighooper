@@ -36,8 +36,7 @@
   </a>
 </div>
 
-<!-- Hidden for now (Figma, 11 November 2026). Remove "hidden" to bring it back. -->
-<a class="btn-action" data-cuelume-hover="toggle" href="mailto:craigseanhooper@gmail.com" hidden>Say hello</a>
+<a class="link-email" href="mailto:hello@craighooper.xyz">hello@craighooper.xyz</a>
 
 <main class="page">
 
@@ -443,19 +442,6 @@
 </script>
 
 <script src="assets/squircle.js" defer></script>
-
-<script>
-// The "Say hello" address comes from the homepage's Pages CMS entry, so
-// changing the email there updates this button too. The address in the HTML
-// is the fallback if it can't be read.
-fetch("/content/home.json", { cache: "no-store" })
-  .then(function (response) { return response.json(); })
-  .then(function (data) {
-    var mail = document.querySelector(".btn-action");
-    if (data.email && mail) mail.href = "mailto:" + data.email;
-  })
-  .catch(function () {});
-</script>
 
 <!-- Interaction sounds: cuelume 0.1.2 (MIT), the website's copy in assets/vendor. -->
 <script type="module">
