@@ -27,7 +27,7 @@
 
   --font-size-24: 24px; --font-size-32: 32px;
   --line-height-26: 26px; --line-height-34: 34px;
-  --letter-spacing-minus-1: -0.5px;
+  --letter-spacing-minus-0-5: -0.5px;
 
   --avatar-sm: 32px; --avatar-lg: 48px;
 }
@@ -35,7 +35,7 @@
 /* ---------------- SEMANTIC ---------------- */
 :root {
   --text-primary:   var(--colour-neutral-90);
-  --icon-link-default: var(--colour-blue-dark);
+  --icon-link: var(--colour-blue-dark);
   --icon-link-hover:   var(--colour-blue-dark-hover);
   --surface-page:   var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
@@ -43,7 +43,7 @@
   /* Typography */
   --font-family-heading: var(--font-family-melange);
   --font-style-heading:  var(--font-weight-semibold);
-  --letter-spacing-heading: var(--letter-spacing-minus-1);
+  --letter-spacing-heading: var(--letter-spacing-minus-0-5);
 
   /* blob artwork: the large mass (the accents never change) */
   --blob-mass: #000000;
@@ -54,7 +54,7 @@
 @media (prefers-color-scheme: dark) {
   .light-dark {
     --text-primary:   var(--colour-neutral-10);
-    --icon-link-default: var(--colour-blue-light);
+    --icon-link: var(--colour-blue-light);
     --icon-link-hover:   var(--colour-blue-light-hover);
     --surface-page:   var(--colour-neutral-90);
     --border-focus:   var(--colour-neutral-10);
