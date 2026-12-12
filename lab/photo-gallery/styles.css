@@ -20,134 +20,11 @@
   font-display: swap;
 }
 
-/* --- Primitives ------------------------------------------------ */
+/* --- Tokens --------------------------------------------------- */
+/* Colours, sizes and type come from /foundations-tokens.css, loaded first.
+   Only the gallery's own layout settings live here. */
 
 :root {
-  --scale-base-0: 0px;
-  --scale-base-2: 2px;
-  --scale-base-4: 4px;
-  --scale-base-8: 8px;
-  --scale-base-12: 12px;
-  --scale-base-16: 16px;
-  --scale-base-20: 20px;
-  --scale-base-24: 24px;
-  --scale-base-32: 32px;
-  --scale-base-40: 40px;
-  --scale-base-48: 48px;
-  --scale-base-64: 64px;
-  --scale-base-80: 80px;
-  --scale-base-96: 96px;
-  --scale-base-128: 128px;
-  --scale-base-144: 144px;
-  --scale-base-192: 192px;
-  --scale-base-320: 320px;
-  --scale-base-496: 496px;
-
-  --scale-font-size-12: 12px;
-  --scale-font-size-14: 14px;
-  --scale-font-size-16: 16px;
-  --scale-font-size-20: 20px;
-  --scale-font-size-24: 24px;
-  --scale-font-size-32: 32px;
-
-  --scale-line-height-16: 16px;
-  --scale-line-height-18: 18px;
-  --scale-line-height-20: 20px;
-  --scale-line-height-22: 22px;
-  --scale-line-height-24: 24px;
-  --scale-line-height-26: 26px;
-  --scale-line-height-34: 34px;
-
-  --scale-letter-spacing-0: 0px;
-  --scale-letter-spacing-minus-1: -0.5px;   /* same value as craighooper.xyz */
-
-  --colour-neutral-0: #ffffff;
-  --colour-neutral-5: #f2f2f2;
-  --colour-neutral-10: #f5f5f5;
-  --colour-neutral-20: #cccccc;
-  --colour-neutral-70: #4d4d4d;
-  --colour-neutral-90: #1a1a1a;
-  --colour-neutral-95: #0d0d0d;
-  --colour-accent-yellow: #fffbc6;
-  --colour-blue-dark: #0000ee;
-  --colour-blue-dark-hover: #0000aa;
-  --colour-blue-mid: #3a6fd8;
-  --colour-blue-mid-hover: #2b57ae;
-
-  --font-family-melange: "KMR Melange Grotesk";
-
-  --font-weight-regular: 400;
-  --font-weight-blank-semibold: 600;
-}
-
-/* --- Semantic -------------------------------------------------- */
-
-:root {
-  --space-0: var(--scale-base-0);
-  --space-25: var(--scale-base-2);
-  --space-50: var(--scale-base-4);
-  --space-100: var(--scale-base-8);
-  --space-200: var(--scale-base-12);
-  --space-300: var(--scale-base-16);
-  --space-400: var(--scale-base-20);
-  --space-500: var(--scale-base-24);
-  --space-600: var(--scale-base-32);
-  --space-700: var(--scale-base-40);
-  --space-800: var(--scale-base-48);
-  --space-900: var(--scale-base-64);
-  --space-1000: var(--scale-base-80);
-  --space-1100: var(--scale-base-96);
-  --space-1200: var(--scale-base-128);
-  --space-1300: var(--scale-base-144);
-  --space-1400: var(--scale-base-192);
-  --space-1500: var(--scale-base-320);
-  --space-1600: var(--scale-base-496);
-
-  --stroke-md: var(--scale-base-2);
-
-  --avatar-sm: var(--scale-base-32);
-  --avatar-lg: var(--scale-base-48);
-
-  --surface-page: var(--colour-neutral-0);
-  --surface-raised: var(--colour-neutral-5);
-  --surface-accent: var(--colour-accent-yellow);
-
-  --text-primary: var(--colour-neutral-90);
-  --text-secondary: var(--colour-neutral-70);
-  --border-focus: var(--colour-neutral-90);
-  --text-on-accent: var(--colour-neutral-90);
-
-  --radius-none: 0px;
-  --radius-xs: var(--scale-base-4);
-  --radius-sm: var(--scale-base-8);
-  --radius-md: var(--scale-base-12);
-  --radius-lg: var(--scale-base-16);
-  --radius-full: 999px;
-
-  --font-family-heading: var(--font-family-melange);   /* matches craighooper.xyz */
-  --font-family-body: var(--font-family-melange);
-
-  --font-style-heading: var(--font-weight-blank-semibold);
-  --font-style-display: var(--font-weight-blank-semibold);
-  --font-style-body: var(--font-weight-regular);
-
-  --font-size-12: var(--scale-font-size-12);
-  --font-size-14: var(--scale-font-size-14);
-  --font-size-16: var(--scale-font-size-16);
-  --font-size-20: var(--scale-font-size-20);
-  --font-size-24: var(--scale-font-size-24);
-  --font-size-32: var(--scale-font-size-32);
-
-  --line-height-16: var(--scale-line-height-16);
-  --line-height-18: var(--scale-line-height-18);
-  --line-height-20: var(--scale-line-height-20);
-  --line-height-22: var(--scale-line-height-22);
-  --line-height-24: var(--scale-line-height-24);
-  --line-height-26: var(--scale-line-height-26);
-  --line-height-34: var(--scale-line-height-34);
-
-  --letter-spacing-display: var(--scale-letter-spacing-minus-1);
-  --letter-spacing-body: var(--scale-letter-spacing-0);
 
   /* Layout, from the desktop artboard */
   --page-margin: var(--space-1100);
@@ -166,16 +43,8 @@
   --tile-width-square: var(--scale-base-320);
 }
 
-/* Dark mode follows the computer's setting, same as craighooper.xyz. */
+/* Dark mode follows the computer's setting; the colours switch in /foundations-tokens.css. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --surface-page: var(--colour-neutral-90);
-    --surface-raised: var(--colour-neutral-95);
-    --text-primary: var(--colour-neutral-10);
-    --text-secondary: var(--colour-neutral-20);
-    --border-focus: var(--colour-neutral-10);
-  }
-
   /* the avatar is black line art on a transparent background; flip it to white */
   .avatar-btn img {
     filter: invert(1);
@@ -209,7 +78,7 @@ html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light dark;
   background: var(--surface-page);
-  font-feature-settings: "ss08" 1, "ss10" 1;   /* Melange Alt R + Round Punctuation, on all text */
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;   /* Melange salt, Alt R + Round Punctuation, on all text */
 }
 
 body {
@@ -250,10 +119,10 @@ a {
 .h1 {
   font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
   font-family: var(--font-family-heading), "Helvetica Neue", Arial, sans-serif;
-  font-weight: var(--font-style-display);
+  font-weight: var(--font-style-heading);
   font-size: var(--font-size-32);
   line-height: var(--line-height-34);
-  letter-spacing: var(--letter-spacing-display);
+  letter-spacing: var(--letter-spacing-heading);
   color: var(--text-primary);
 }
 
@@ -572,7 +441,7 @@ a {
   right: var(--space-300);
   z-index: 3;
   font-family: var(--font-family-heading);
-  font-weight: var(--font-weight-blank-semibold);
+  font-weight: var(--font-weight-semibold);
   font-size: var(--font-size-20);
   line-height: var(--line-height-24);
   color: var(--text-secondary);

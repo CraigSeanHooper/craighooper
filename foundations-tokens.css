@@ -1,0 +1,1011 @@
+/* Built from foundations-tokens.zip (Figma, DTCG). Token names unchanged: dots become hyphens. */
+
+:root {
+  /* primitives */
+  --colour-neutral-0: #ffffff;
+  --colour-neutral-5: #f2f2f2;
+  --colour-neutral-10: #e6e6e6;
+  --colour-neutral-20: #cccccc;
+  --colour-neutral-30: #b3b3b3;
+  --colour-neutral-40: #999999;
+  --colour-neutral-50: #808080;
+  --colour-neutral-60: #666666;
+  --colour-neutral-70: #4d4d4d;
+  --colour-neutral-80: #333333;
+  --colour-neutral-90: #1a1a1a;
+  --colour-neutral-95: #0d0d0d;
+  --colour-neutral-100: #000000;
+  --colour-blue-dark: #0000ee;
+  --colour-blue-dark-hover: #0000aa;
+  --colour-blue-mid: #3a6fd8;
+  --colour-blue-mid-hover: #2b57ae;
+  --colour-blue-light: #8ab4f8;
+  --colour-blue-light-hover: #a8c7fa;
+  --colour-accent-yellow: #fffbc6;
+  --colour-accent-green: #22c55e;
+  --colour-accent-red: #ef4444;
+  --colour-black-alpha-0: #00000000;
+  --colour-black-alpha-5: #0000000d;
+  --colour-black-alpha-10: #0000001a;
+  --colour-black-alpha-20: #00000033;
+  --colour-black-alpha-30: #0000004d;
+  --colour-black-alpha-40: #00000066;
+  --colour-black-alpha-50: #00000080;
+  --colour-black-alpha-60: #00000099;
+  --colour-black-alpha-70: #000000b2;
+  --colour-black-alpha-80: #000000cc;
+  --colour-black-alpha-90: #000000e5;
+  --colour-black-alpha-95: #000000f2;
+  --scale-base-0: 0px;
+  --scale-base-1: 1px;
+  --scale-base-2: 2px;
+  --scale-base-4: 4px;
+  --scale-base-8: 8px;
+  --scale-base-12: 12px;
+  --scale-base-14: 14px;
+  --scale-base-16: 16px;
+  --scale-base-20: 20px;
+  --scale-base-24: 24px;
+  --scale-base-32: 32px;
+  --scale-base-40: 40px;
+  --scale-base-48: 48px;
+  --scale-base-64: 64px;
+  --scale-base-80: 80px;
+  --scale-base-96: 96px;
+  --scale-base-128: 128px;
+  --scale-base-144: 144px;
+  --scale-base-192: 192px;
+  --scale-base-240: 240px;
+  --scale-base-320: 320px;
+  --scale-base-400: 400px;
+  --scale-base-496: 496px;
+  --scale-base-600: 600px;
+  --scale-base-1-5: 1.5px;
+  --scale-font-size-10: 10px;
+  --scale-font-size-12: 12px;
+  --scale-font-size-14: 14px;
+  --scale-font-size-16: 16px;
+  --scale-font-size-18: 18px;
+  --scale-font-size-20: 20px;
+  --scale-font-size-24: 24px;
+  --scale-font-size-32: 32px;
+  --scale-font-size-40: 40px;
+  --scale-font-size-48: 48px;
+  --scale-font-size-56: 56px;
+  --scale-font-size-64: 64px;
+  --scale-font-size-72: 72px;
+  --scale-font-size-80: 80px;
+  --scale-font-size-88: 88px;
+  --scale-font-size-96: 96px;
+  --scale-line-height-12: 12px;
+  --scale-line-height-14: 14px;
+  --scale-line-height-16: 16px;
+  --scale-line-height-18: 18px;
+  --scale-line-height-20: 20px;
+  --scale-line-height-22: 22px;
+  --scale-line-height-24: 24px;
+  --scale-line-height-26: 26px;
+  --scale-line-height-28: 28px;
+  --scale-line-height-30: 30px;
+  --scale-line-height-32: 32px;
+  --scale-line-height-34: 34px;
+  --scale-line-height-36: 36px;
+  --scale-line-height-38: 38px;
+  --scale-line-height-40: 40px;
+  --scale-line-height-42: 42px;
+  --scale-line-height-44: 44px;
+  --scale-line-height-46: 46px;
+  --scale-line-height-48: 48px;
+  --scale-line-height-50: 50px;
+  --scale-line-height-52: 52px;
+  --scale-line-height-54: 54px;
+  --scale-line-height-56: 56px;
+  --scale-line-height-58: 58px;
+  --scale-line-height-60: 60px;
+  --scale-line-height-62: 62px;
+  --scale-line-height-64: 64px;
+  --scale-line-height-66: 66px;
+  --scale-line-height-68: 68px;
+  --scale-line-height-70: 70px;
+  --scale-line-height-72: 72px;
+  --scale-line-height-74: 74px;
+  --scale-line-height-76: 76px;
+  --scale-line-height-78: 78px;
+  --scale-line-height-80: 80px;
+  --scale-line-height-82: 82px;
+  --scale-line-height-84: 84px;
+  --scale-line-height-86: 86px;
+  --scale-line-height-88: 88px;
+  --scale-line-height-90: 90px;
+  --scale-line-height-92: 92px;
+  --scale-line-height-94: 94px;
+  --scale-line-height-96: 96px;
+  --scale-line-height-98: 98px;
+  --scale-paragraph-spacing-10: 10px;
+  --scale-paragraph-spacing-12: 12px;
+  --scale-paragraph-spacing-14: 14px;
+  --scale-paragraph-spacing-16: 16px;
+  --scale-paragraph-spacing-18: 18px;
+  --scale-paragraph-spacing-20: 20px;
+  --scale-paragraph-spacing-24: 24px;
+  --scale-paragraph-spacing-28: 28px;
+  --scale-paragraph-spacing-32: 32px;
+  --scale-paragraph-spacing-36: 36px;
+  --scale-paragraph-spacing-40: 40px;
+  --scale-paragraph-spacing-48: 48px;
+  --scale-paragraph-spacing-56: 56px;
+  --scale-paragraph-spacing-64: 64px;
+  --scale-paragraph-spacing-72: 72px;
+  --scale-paragraph-spacing-80: 80px;
+  --scale-paragraph-spacing-88: 88px;
+  --scale-paragraph-spacing-96: 96px;
+  --scale-letter-spacing--1: -1px;
+  --scale-letter-spacing--0-5: -0.5px;
+  --scale-letter-spacing-0: 0px;
+  --scale-letter-spacing-0-5: 0.5px;
+  --scale-letter-spacing-1: 1px;
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-book: Book;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-family-melange: "KMR Melange Grotesk";
+
+  /* scale */
+  --radius-none: var(--scale-base-0);
+  --radius-xs: var(--scale-base-4);
+  --radius-sm: var(--scale-base-8);
+  --radius-md: var(--scale-base-12);
+  --radius-lg: var(--scale-base-16);
+  --radius-full: var(--scale-base-64);
+  --stroke-none: var(--scale-base-0);
+  --stroke-sm: var(--scale-base-1);
+  --stroke-md: var(--scale-base-2);
+  --stroke-lg: var(--scale-base-4);
+  --stroke-xl: var(--scale-base-8);
+  --stroke-icon: var(--scale-base-1-5);
+  --space-0: var(--scale-base-0);
+  --space-25: var(--scale-base-2);
+  --space-50: var(--scale-base-4);
+  --space-100: var(--scale-base-8);
+  --space-200: var(--scale-base-12);
+  --space-300: var(--scale-base-16);
+  --space-400: var(--scale-base-20);
+  --space-500: var(--scale-base-24);
+  --space-600: var(--scale-base-32);
+  --space-700: var(--scale-base-40);
+  --space-800: var(--scale-base-48);
+  --space-900: var(--scale-base-64);
+  --space-1000: var(--scale-base-80);
+  --space-1100: var(--scale-base-96);
+  --space-1200: var(--scale-base-128);
+  --space-1300: var(--scale-base-144);
+  --space-1400: var(--scale-base-192);
+  --space-1500: var(--scale-base-320);
+  --space-1600: var(--scale-base-496);
+  --icon-sm: var(--scale-base-16);
+  --icon-md: var(--scale-base-20);
+  --icon-lg: var(--scale-base-24);
+  --icon-xl: var(--scale-base-32);
+  --avatar-sm: var(--scale-base-32);
+  --avatar-lg: var(--scale-base-48);
+
+  /* typography */
+  --font-size-10: var(--scale-font-size-10);
+  --font-size-12: var(--scale-font-size-12);
+  --font-size-14: var(--scale-font-size-14);
+  --font-size-16: var(--scale-font-size-16);
+  --font-size-18: var(--scale-font-size-18);
+  --font-size-20: var(--scale-font-size-20);
+  --font-size-24: var(--scale-font-size-24);
+  --font-size-32: var(--scale-font-size-32);
+  --font-size-40: var(--scale-font-size-40);
+  --font-size-48: var(--scale-font-size-48);
+  --font-size-56: var(--scale-font-size-56);
+  --font-size-64: var(--scale-font-size-64);
+  --font-size-72: var(--scale-font-size-72);
+  --font-size-80: var(--scale-font-size-80);
+  --font-size-88: var(--scale-font-size-88);
+  --font-size-96: var(--scale-font-size-96);
+  --line-height-12: var(--scale-line-height-12);
+  --line-height-14: var(--scale-line-height-14);
+  --line-height-16: var(--scale-line-height-16);
+  --line-height-18: var(--scale-line-height-18);
+  --line-height-20: var(--scale-line-height-20);
+  --line-height-22: var(--scale-line-height-22);
+  --line-height-24: var(--scale-line-height-24);
+  --line-height-26: var(--scale-line-height-26);
+  --line-height-28: var(--scale-line-height-28);
+  --line-height-30: var(--scale-line-height-30);
+  --line-height-32: var(--scale-line-height-32);
+  --line-height-34: var(--scale-line-height-34);
+  --line-height-36: var(--scale-line-height-36);
+  --line-height-38: var(--scale-line-height-38);
+  --line-height-40: var(--scale-line-height-40);
+  --line-height-42: var(--scale-line-height-42);
+  --line-height-44: var(--scale-line-height-44);
+  --line-height-46: var(--scale-line-height-46);
+  --line-height-48: var(--scale-line-height-48);
+  --line-height-50: var(--scale-line-height-50);
+  --line-height-52: var(--scale-line-height-52);
+  --line-height-54: var(--scale-line-height-54);
+  --line-height-56: var(--scale-line-height-56);
+  --line-height-58: var(--scale-line-height-58);
+  --line-height-60: var(--scale-line-height-60);
+  --line-height-62: var(--scale-line-height-62);
+  --line-height-64: var(--scale-line-height-64);
+  --line-height-66: var(--scale-line-height-66);
+  --line-height-68: var(--scale-line-height-68);
+  --line-height-70: var(--scale-line-height-70);
+  --line-height-72: var(--scale-line-height-72);
+  --line-height-74: var(--scale-line-height-74);
+  --line-height-76: var(--scale-line-height-76);
+  --line-height-78: var(--scale-line-height-78);
+  --line-height-80: var(--scale-line-height-80);
+  --line-height-82: var(--scale-line-height-82);
+  --line-height-84: var(--scale-line-height-84);
+  --line-height-86: var(--scale-line-height-86);
+  --line-height-88: var(--scale-line-height-88);
+  --line-height-90: var(--scale-line-height-90);
+  --line-height-92: var(--scale-line-height-92);
+  --line-height-94: var(--scale-line-height-94);
+  --line-height-96: var(--scale-line-height-96);
+  --line-height-98: var(--scale-line-height-98);
+  --font-family-heading: var(--font-family-melange);
+  --font-family-body: var(--font-family-melange);
+  --font-family-body-strong: var(--font-family-melange);
+  --font-style-heading: var(--font-weight-semibold);
+  --font-style-body: var(--font-weight-regular);
+  --font-style-body-semibold: var(--font-weight-semibold);
+  --font-style-body-bold: var(--font-weight-bold);
+  --letter-spacing-heading: var(--scale-letter-spacing--0-5);
+  --letter-spacing-body: var(--scale-letter-spacing-0);
+
+  /* shadows */
+  --shadow-xs: 0px 1px 3px 0px #0000000c, 2px 3px 6px 0px #00000009, 4px 7px 8px 0px #00000006, 8px 13px 10px 0px #00000002;
+  --shadow-xs-up: 0px -1px 3px 0px #0000000c, 0px -3px 6px 0px #00000009, 0px -7px 8px 0px #00000006, 0px -13px 10px 0px #00000002;
+  --shadow-sm: 1px 1px 4.5px 0px #0000000c, 3px 5px 10.5px 0px #00000009, 8px 12px 13.5px 0px #00000006, 14px 22px 16.5px 0px #00000002;
+  --shadow-sm-up: 0px -1px 4.5px 0px #0000000c, 0px -5px 10.5px 0px #00000009, 0px -12px 13.5px 0px #00000006, 0px -22px 16.5px 0px #00000002;
+  --shadow-md: 2px 3px 9px 0px #0000000c, 6px 10px 16.5px 0px #00000009, 14px 22px 24px 0px #00000006, 24px 38px 27px 0px #00000002;
+  --shadow-md-up: 0px -3px 9px 0px #0000000c, 0px -10px 16.5px 0px #00000009, 0px -22px 24px 0px #00000006, 0px -38px 27px 0px #00000002;
+  --shadow-lg: 3px 4px 15px 0px #0000000c, 10px 16px 28.5px 0px #00000009, 23px 36px 39px 0px #00000006, 40px 64px 45px 0px #00000002;
+  --shadow-lg-up: 0px -4px 15px 0px #0000000c, 0px -16px 28.5px 0px #00000009, 0px -36px 39px 0px #00000006, 0px -64px 45px 0px #00000002;
+  --shadow-xl: 5px 7px 25.5px 0px #0000000c, 17px 27px 48px 0px #00000009, 39px 61px 66px 0px #00000006, 68px 109px 76.5px 0px #00000002;
+  --shadow-xl-up: 0px -7px 25.5px 0px #0000000c, 0px -27px 48px 0px #00000009, 0px -61px 66px 0px #00000006, 0px -109px 76.5px 0px #00000002;
+
+  /* colour: light */
+  --text-primary: var(--colour-neutral-90);
+  --text-secondary: var(--colour-neutral-70);
+  --text-muted: var(--colour-neutral-50);
+  --text-link: var(--colour-blue-dark);
+  --text-link-hover: var(--colour-blue-dark-hover);
+  --text-on-accent: var(--colour-neutral-90);
+  --text-inverse: var(--colour-neutral-0);
+  --surface-page: var(--colour-neutral-0);
+  --surface-raised: var(--colour-neutral-5);
+  --surface-accent: var(--colour-accent-yellow);
+  --surface-status-available: var(--colour-accent-green);
+  --surface-status-not-available: var(--colour-accent-red);
+  --surface-button-primary: var(--colour-neutral-80);
+  --surface-button-primary-hover: var(--colour-neutral-90);
+  --surface-button-secondary: var(--colour-neutral-5);
+  --surface-button-secondary-hover: var(--colour-neutral-10);
+  --surface-grabber: var(--colour-neutral-20);
+  --surface-field: var(--colour-neutral-0);
+  --surface-scrim: var(--colour-black-alpha-80);
+  --surface-handle: var(--colour-neutral-0);
+  --surface-tooltip: var(--colour-neutral-80);
+  --surface-slider-track: var(--colour-neutral-10);
+  --surface-slider-fill: var(--colour-neutral-90);
+  --border-subtle: var(--colour-neutral-10);
+  --border-focus: var(--colour-neutral-90);
+  --border-handle: var(--colour-neutral-20);
+  --border-selected: var(--colour-neutral-90);
+  --icon-primary: var(--colour-neutral-80);
+  --icon-primary-hover: var(--colour-neutral-90);
+  --icon-secondary: var(--colour-neutral-70);
+  --icon-muted: var(--colour-neutral-50);
+  --icon-link: var(--colour-blue-dark);
+  --icon-link-hover: var(--colour-blue-dark-hover);
+  --icon-on-accent: var(--colour-neutral-90);
+  --icon-disabled: var(--colour-neutral-30);
+}
+
+/* colour: dark, following the device */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text-primary: var(--colour-neutral-10);
+    --text-secondary: var(--colour-neutral-20);
+    --text-muted: var(--colour-neutral-50);
+    --text-link: var(--colour-blue-light);
+    --text-link-hover: var(--colour-blue-light-hover);
+    --text-on-accent: var(--colour-neutral-90);
+    --text-inverse: var(--colour-neutral-0);
+    --surface-page: var(--colour-neutral-90);
+    --surface-raised: var(--colour-neutral-95);
+    --surface-accent: var(--colour-accent-yellow);
+    --surface-status-available: var(--colour-accent-green);
+    --surface-status-not-available: var(--colour-accent-red);
+    --surface-button-primary: var(--colour-neutral-70);
+    --surface-button-primary-hover: var(--colour-neutral-60);
+    --surface-button-secondary: var(--colour-neutral-80);
+    --surface-button-secondary-hover: var(--colour-neutral-70);
+    --surface-grabber: var(--colour-neutral-50);
+    --surface-field: var(--colour-neutral-90);
+    --surface-scrim: var(--colour-black-alpha-80);
+    --surface-handle: var(--colour-neutral-90);
+    --surface-tooltip: var(--colour-neutral-70);
+    --surface-slider-track: var(--colour-neutral-70);
+    --surface-slider-fill: var(--colour-neutral-10);
+    --border-subtle: var(--colour-neutral-80);
+    --border-focus: var(--colour-neutral-10);
+    --border-handle: var(--colour-neutral-70);
+    --border-selected: var(--colour-neutral-10);
+    --icon-primary: var(--colour-neutral-20);
+    --icon-primary-hover: var(--colour-neutral-10);
+    --icon-secondary: var(--colour-neutral-30);
+    --icon-muted: var(--colour-neutral-50);
+    --icon-link: var(--colour-blue-light);
+    --icon-link-hover: var(--colour-blue-light-hover);
+    --icon-on-accent: var(--colour-neutral-90);
+    --icon-disabled: var(--colour-neutral-60);
+  }
+}
+
+/* text styles: class names match Figma, e.g. h1/lg is .h1 and body/md/lg is .body-md.
+   Desktop (/lg) values by default; the /sm values apply at 820px wide and below. */
+.h1 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-32);
+  line-height: var(--line-height-34);
+  letter-spacing: var(--letter-spacing-heading);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.h2 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-26);
+  letter-spacing: var(--letter-spacing-heading);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.h3 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.h4 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-18);
+  line-height: var(--line-height-22);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.h5 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.h6 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-style-heading);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-xl {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-lg {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-md {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-sm {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-xs {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-semibold-xl {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-semibold-lg {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-semibold-md {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-semibold-sm {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-semibold-xs {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-bold-xl {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-bold-lg {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-bold-md {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-bold-sm {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.body-bold-xs {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+}
+.link-xl {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-lg {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-md {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-sm {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-xs {
+  font-family: var(--font-family-body);
+  font-weight: var(--font-style-body);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-semibold-xl {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-semibold-lg {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-semibold-md {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-semibold-sm {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-semibold-xs {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-semibold);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-bold-xl {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-24);
+  line-height: var(--line-height-28);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-bold-lg {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-20);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-bold-md {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-20);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-bold-sm {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-14);
+  line-height: var(--line-height-18);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+.link-bold-xs {
+  font-family: var(--font-family-body-strong);
+  font-weight: var(--font-style-body-bold);
+  font-size: var(--font-size-12);
+  line-height: var(--line-height-16);
+  letter-spacing: var(--letter-spacing-body);
+  font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 10%;
+  text-underline-offset: 14%;
+  text-decoration-skip-ink: auto;
+}
+
+@media (max-width: 820px) {
+  .h1 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-26);
+    letter-spacing: var(--letter-spacing-heading);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .h2 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-heading);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .h3 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-22);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .h4 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .h5 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .h6 {
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-style-heading);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-xl {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-lg {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-md {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-sm {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-xs {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-semibold-xl {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-semibold-lg {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-semibold-md {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-semibold-sm {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-semibold-xs {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-bold-xl {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-bold-lg {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-bold-md {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-bold-sm {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .body-bold-xs {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-xl {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-lg {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-md {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-sm {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-xs {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-style-body);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-semibold-xl {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-semibold-lg {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-semibold-md {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-semibold-sm {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-semibold-xs {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-semibold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-bold-xl {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-bold-lg {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-bold-md {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-18);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-bold-sm {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+  .link-bold-xs {
+    font-family: var(--font-family-body-strong);
+    font-weight: var(--font-style-body-bold);
+    font-size: var(--font-size-12);
+    line-height: var(--line-height-16);
+    letter-spacing: var(--letter-spacing-body);
+    font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1;
+  }
+}
