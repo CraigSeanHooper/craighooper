@@ -1,0 +1,59 @@
+/* Foundations components. Plain classes that work on any HTML; needs foundations-tokens.css first.
+   Every value comes from a token. */
+
+/* Link: <a class="link link-md" href="…">Label</a>
+   Size and weight come from a link text-style class (link-[size], link-semibold-[size],
+   link-bold-[size]); those step down to the phone sizes at 820px. Pick the one that matches
+   the text around it. Optional icon: an inline <svg> after the label, drawn with
+   stroke="currentColor" and aria-hidden="true". Inline links in a sentence are exempt from the
+   24px target-size rule; standalone sm and xs links need space around them. */
+.link {
+  color: var(--text-link);
+  border-radius: var(--radius-xs);
+}
+.link:hover {
+  color: var(--text-link-hover);
+}
+.link:focus-visible {
+  outline: var(--stroke-md) solid var(--border-focus);
+  outline-offset: var(--stroke-md);
+}
+
+/* With an icon */
+.link:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-50);
+}
+.link > svg {
+  flex: none;
+  inline-size: var(--icon-sm);
+  block-size: var(--icon-sm);
+  color: var(--icon-link);
+  stroke-width: var(--stroke-icon);
+}
+.link > svg * {
+  vector-effect: non-scaling-stroke;
+}
+.link:hover > svg {
+  color: var(--icon-link-hover);
+}
+.link:is(.link-lg, .link-semibold-lg, .link-bold-lg) > svg {
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+}
+.link:is(.link-xl, .link-semibold-xl, .link-bold-xl) > svg {
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+}
+/* Phones: the text steps down a size at 820px, so the icon does too. */
+@media (max-width: 820px) {
+  .link:is(.link-lg, .link-semibold-lg, .link-bold-lg) > svg {
+    inline-size: var(--icon-sm);
+    block-size: var(--icon-sm);
+  }
+  .link:is(.link-xl, .link-semibold-xl, .link-bold-xl) > svg {
+    inline-size: var(--icon-md);
+    block-size: var(--icon-md);
+  }
+}

@@ -13,8 +13,8 @@
    after the Foundations file's dark ones. */
 :root {
   --text-primary:   var(--colour-neutral-90);
-  --icon-link: var(--colour-blue-dark);
-  --icon-link-hover:   var(--colour-blue-dark-hover);
+  --icon-link: var(--colour-neutral-70);
+  --icon-link-hover:   var(--colour-neutral-90);
   --surface-page:   var(--colour-neutral-0);
   --border-focus:   var(--colour-neutral-90);
 
@@ -27,8 +27,8 @@
 @media (prefers-color-scheme: dark) {
   .light-dark {
     --text-primary:   var(--colour-neutral-10);
-    --icon-link: var(--colour-blue-light);
-    --icon-link-hover:   var(--colour-blue-light-hover);
+    --icon-link: var(--colour-neutral-20);
+    --icon-link-hover:   var(--colour-neutral-10);
     --surface-page:   var(--colour-neutral-90);
     --border-focus:   var(--colour-neutral-10);
   }

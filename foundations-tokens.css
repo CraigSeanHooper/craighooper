@@ -15,12 +15,6 @@
   --colour-neutral-90: #1a1a1a;
   --colour-neutral-95: #0d0d0d;
   --colour-neutral-100: #000000;
-  --colour-blue-dark: #0000ee;
-  --colour-blue-dark-hover: #0000aa;
-  --colour-blue-mid: #3a6fd8;
-  --colour-blue-mid-hover: #2b57ae;
-  --colour-blue-light: #8ab4f8;
-  --colour-blue-light-hover: #a8c7fa;
   --colour-accent-yellow: #fffbc6;
   --colour-accent-green: #22c55e;
   --colour-accent-red: #ef4444;
@@ -278,10 +272,14 @@
   --text-primary: var(--colour-neutral-90);
   --text-secondary: var(--colour-neutral-70);
   --text-muted: var(--colour-neutral-50);
-  --text-link: var(--colour-blue-dark);
-  --text-link-hover: var(--colour-blue-dark-hover);
+  --text-link: var(--colour-neutral-70);
+  --text-link-hover: var(--colour-neutral-90);
   --text-on-accent: var(--colour-neutral-90);
   --text-inverse: var(--colour-neutral-0);
+  --text-button-label-primary: var(--text-inverse);
+  --text-button-label-secondary: var(--text-primary);
+  --text-button-label-tertiary: var(--text-primary);
+  --text-button-label-disabled: var(--colour-neutral-50);
   --surface-page: var(--colour-neutral-0);
   --surface-raised: var(--colour-neutral-5);
   --surface-accent: var(--colour-accent-yellow);
@@ -298,6 +296,8 @@
   --surface-tooltip: var(--colour-neutral-80);
   --surface-slider-track: var(--colour-neutral-10);
   --surface-slider-fill: var(--colour-neutral-90);
+  --surface-button-disabled: var(--colour-neutral-20);
+  --surface-button-tertiary-hover: var(--colour-neutral-5);
   --border-subtle: var(--colour-neutral-10);
   --border-focus: var(--colour-neutral-90);
   --border-handle: var(--colour-neutral-20);
@@ -306,10 +306,15 @@
   --icon-primary-hover: var(--colour-neutral-90);
   --icon-secondary: var(--colour-neutral-70);
   --icon-muted: var(--colour-neutral-50);
-  --icon-link: var(--colour-blue-dark);
-  --icon-link-hover: var(--colour-blue-dark-hover);
+  --icon-link: var(--colour-neutral-70);
+  --icon-link-hover: var(--colour-neutral-90);
   --icon-on-accent: var(--colour-neutral-90);
   --icon-disabled: var(--colour-neutral-30);
+  --icon-secondary-hover: var(--colour-neutral-80);
+  --icon-button-primary: var(--colour-neutral-0);
+  --icon-button-secondary: var(--colour-neutral-90);
+  --icon-button-tertiary: var(--colour-neutral-90);
+  --icon-button-disabled: var(--colour-neutral-50);
 }
 
 /* colour: dark, following the device */
@@ -318,17 +323,21 @@
     --text-primary: var(--colour-neutral-10);
     --text-secondary: var(--colour-neutral-20);
     --text-muted: var(--colour-neutral-50);
-    --text-link: var(--colour-blue-light);
-    --text-link-hover: var(--colour-blue-light-hover);
+    --text-link: var(--colour-neutral-20);
+    --text-link-hover: var(--colour-neutral-10);
     --text-on-accent: var(--colour-neutral-90);
     --text-inverse: var(--colour-neutral-0);
+    --text-button-label-primary: var(--colour-neutral-90);
+    --text-button-label-secondary: var(--text-primary);
+    --text-button-label-tertiary: var(--text-primary);
+    --text-button-label-disabled: var(--colour-neutral-60);
     --surface-page: var(--colour-neutral-90);
     --surface-raised: var(--colour-neutral-95);
     --surface-accent: var(--colour-accent-yellow);
     --surface-status-available: var(--colour-accent-green);
     --surface-status-not-available: var(--colour-accent-red);
-    --surface-button-primary: var(--colour-neutral-70);
-    --surface-button-primary-hover: var(--colour-neutral-60);
+    --surface-button-primary: var(--colour-neutral-10);
+    --surface-button-primary-hover: var(--colour-neutral-0);
     --surface-button-secondary: var(--colour-neutral-80);
     --surface-button-secondary-hover: var(--colour-neutral-70);
     --surface-grabber: var(--colour-neutral-50);
@@ -338,6 +347,8 @@
     --surface-tooltip: var(--colour-neutral-70);
     --surface-slider-track: var(--colour-neutral-70);
     --surface-slider-fill: var(--colour-neutral-10);
+    --surface-button-disabled: var(--colour-neutral-80);
+    --surface-button-tertiary-hover: var(--colour-neutral-80);
     --border-subtle: var(--colour-neutral-80);
     --border-focus: var(--colour-neutral-10);
     --border-handle: var(--colour-neutral-70);
@@ -346,10 +357,15 @@
     --icon-primary-hover: var(--colour-neutral-10);
     --icon-secondary: var(--colour-neutral-30);
     --icon-muted: var(--colour-neutral-50);
-    --icon-link: var(--colour-blue-light);
-    --icon-link-hover: var(--colour-blue-light-hover);
+    --icon-link: var(--colour-neutral-20);
+    --icon-link-hover: var(--colour-neutral-10);
     --icon-on-accent: var(--colour-neutral-90);
     --icon-disabled: var(--colour-neutral-60);
+    --icon-secondary-hover: var(--colour-neutral-20);
+    --icon-button-primary: var(--colour-neutral-90);
+    --icon-button-secondary: var(--colour-neutral-10);
+    --icon-button-tertiary: var(--colour-neutral-10);
+    --icon-button-disabled: var(--colour-neutral-60);
   }
 }
 

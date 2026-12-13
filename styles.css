@@ -97,13 +97,10 @@ h1, p { margin: 0; }
    A full circle, so no corner smoothing; its focus ring is a plain round outline. */
 .icon-link.cosmos { width: var(--icon-xl); height: var(--icon-xl); background: var(--surface-raised); border-radius: var(--radius-full); }
 
-/* text links: underlined, text/secondary; text/primary on hover */
-a.body-semibold-lg { text-decoration: underline; text-decoration-thickness: 10%; text-underline-offset: 14%; border-radius: var(--radius-xs); }
+/* Text links use Foundations' Link (.link, foundations-components.css). */
 @media (hover: hover) {
-  a.body-semibold-lg:hover { color: var(--text-primary); }
   .icon-link:hover { color: var(--icon-primary-hover); }
 }
-a.body-semibold-lg:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--space-50); }
 
 /* Focus on the icons: border/focus ring at stroke/md, space/50 outside,
    100% smoothed (assets/squircle.js) */
