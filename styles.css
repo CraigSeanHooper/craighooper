@@ -190,10 +190,8 @@ h1, p { margin: 0; }
   padding: var(--project-top) var(--space-500) var(--space-900);
 }
 .description { max-width: var(--description-width); text-align: center; color: var(--text-primary); }
-/* Description with its "View it live" link under it (Foundations Link, md semibold) on desktop.
-   Phones show the eye icon instead, as in the mobile frames. */
+/* Description with its "View it live" link under it (Foundations Link, md semibold). */
 .project-intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-400); }
-.live-icon { display: none; }
 .screens { width: 100%; max-width: var(--project-width); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); }
 /* panels keep the Figma shape at any width, and the pictures scale inside them */
 .panel { position: relative; aspect-ratio: 473 / 520; overflow: clip; background: var(--surface-raised); border-radius: var(--radius-lg); }
@@ -240,9 +238,7 @@ h1, p { margin: 0; }
     /* the avatar row (avatar, space/100 around it, space/300 below), then space/600 */
     padding: calc(var(--avatar-sm) + 2 * var(--space-100) + var(--space-300) + var(--space-600)) var(--space-500) var(--space-600);
   }
-  .project-intro { gap: var(--space-500); }
-  .live-text { display: none; }
-  .live-icon { display: block; }
+  .project-intro { gap: var(--space-300); }
   .screens { grid-template-columns: 1fr; gap: var(--space-300); }
   .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
   .panel-wide { aspect-ratio: 354 / 234; }
