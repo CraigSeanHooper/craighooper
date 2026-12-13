@@ -19,7 +19,7 @@
   --border-focus:   var(--colour-neutral-90);
 
   /* blob artwork: the large mass (the accents never change) */
-  --blob-mass: #000000;
+  --blob-mass: #000000;   /* raw ok: artwork colour */
 }
 
 /* Dark: follows the device's setting (Foundations Colour, Dark mode). Only on pages whose
@@ -128,7 +128,7 @@ h1, p { margin: 0; font-weight: inherit; }
 }
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important;
-  width: 1px !important; height: 1px !important; margin: -1px !important;
+  width: 1px !important; height: 1px !important; margin: -1px !important;   /* raw ok: hides text visually */
   padding: 0 !important; border: 0 !important; white-space: nowrap !important;
 }
 

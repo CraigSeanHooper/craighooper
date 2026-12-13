@@ -11,13 +11,13 @@
 /* Tokens (colours, sizes, type, dark mode) come from foundations-tokens.css, loaded first.
    Only the site's own layout sizes live here. */
 :root {
-  --photo-size: 240px;   /* the photo (Figma 240 × 240 on desktop, 144 × 144 on mobile) */
+  --photo-size: 240px;   /* raw ok: image size. The photo (Figma 240 × 240 on desktop, 144 × 144 on mobile) */
 }
 
 /* shadows (Foundations effect styles), as filters so they follow the pictures' own rounded corners */
 :root {
-  --shadow-xs: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.048)) drop-shadow(2px 3px 3px rgb(0 0 0 / 0.036)) drop-shadow(4px 7px 4px rgb(0 0 0 / 0.024)) drop-shadow(8px 13px 5px rgb(0 0 0 / 0.006));
-  --shadow-sm: drop-shadow(1px 1px 2.25px rgb(0 0 0 / 0.048)) drop-shadow(3px 5px 5.25px rgb(0 0 0 / 0.036)) drop-shadow(8px 12px 6.75px rgb(0 0 0 / 0.024)) drop-shadow(14px 22px 8.25px rgb(0 0 0 / 0.006));
+  --shadow-xs: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.048)) drop-shadow(2px 3px 3px rgb(0 0 0 / 0.036)) drop-shadow(4px 7px 4px rgb(0 0 0 / 0.024)) drop-shadow(8px 13px 5px rgb(0 0 0 / 0.006)); /* raw ok: Foundations shadow/xs as a filter */
+  --shadow-sm: drop-shadow(1px 1px 2.25px rgb(0 0 0 / 0.048)) drop-shadow(3px 5px 5.25px rgb(0 0 0 / 0.036)) drop-shadow(8px 12px 6.75px rgb(0 0 0 / 0.024)) drop-shadow(14px 22px 8.25px rgb(0 0 0 / 0.006)); /* raw ok: Foundations shadow/sm as a filter */
 }
 
 /* Dark: the colours switch in foundations-tokens.css */
@@ -160,7 +160,7 @@ h1, p { margin: 0; }
   .social { gap: var(--space-200); }
   .icon-link { width: var(--icon-md); height: var(--icon-md); }
   .icon-link.cosmos { width: var(--icon-lg); height: var(--icon-lg); }
-  :root { --photo-size: 144px; } /* the photo, Figma 144 × 144 on mobile */
+  :root { --photo-size: 144px; } /* raw ok: image size. The photo, Figma 144 × 144 on mobile */
 }
 
 /* Short windows on the stacked layout: the lines tuck in closer so the photo keeps its room.
@@ -182,8 +182,8 @@ h1, p { margin: 0; }
 
 /* ---------------- PROJECT PAGES ---------------- */
 /* Figma: desktop-11 - project - sitewatcher (3644:412), mobile (3652:223) */
-:root { --project-top: 192px; --project-width: 970px; --description-width: 770px; } /* Figma frame sizes */
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+:root { --project-top: 192px; --project-width: 970px; --description-width: 770px; } /* raw ok: Figma frame sizes */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* raw ok: hides text visually, not a design value */
 .site-headline { position: absolute; top: var(--space-500); left: 0; right: 0; text-align: center; pointer-events: none; }
 .project {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-600);
