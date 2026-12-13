@@ -182,12 +182,21 @@ h1, p { margin: 0; }
 
 /* ---------------- PROJECT PAGES ---------------- */
 /* Figma: desktop-11 - project - sitewatcher (3644:412), mobile (3652:223) */
-:root { --project-top: 192px; --project-width: 970px; --description-width: 770px; } /* raw ok: Figma frame sizes */
+:root { --project-width: 970px; --description-width: 770px; } /* raw ok: Figma frame sizes */
+/* As in the frames: the page stacks the header and the content with one gap (space/900).
+   The header holds space/100 at its top and left and space/200 at its right (space/100 on
+   phones); the avatar and the icons sit at its two ends (Figma's Auto gap), and the headline
+   is placed over the middle of the row, all centred on one line. */
+.project-page { display: flex; flex-direction: column; gap: var(--space-900); }
+.project-header { position: relative; display: flex; justify-content: space-between; align-items: center; padding: var(--space-100) var(--space-200) 0 var(--space-100); }
+.project-header .avatar-wrap { position: relative; top: auto; left: auto; }
+.project-header .site-headline { top: var(--space-100); bottom: 0; display: flex; align-items: center; justify-content: center; }
+.project-header .social { position: relative; top: auto; right: auto; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* raw ok: hides text visually, not a design value */
 .site-headline { position: absolute; top: var(--space-500); left: 0; right: 0; text-align: center; pointer-events: none; }
 .project {
   display: flex; flex-direction: column; align-items: center; gap: var(--space-600);
-  padding: var(--project-top) var(--space-500) var(--space-900);
+  padding: 0 var(--space-500) var(--space-900);
 }
 .description { max-width: var(--description-width); text-align: center; color: var(--text-primary); }
 /* Description with its "View it live" link under it (Foundations Link, md semibold). */
@@ -232,12 +241,13 @@ h1, p { margin: 0; }
 .shot-gallery-mobile img { border-radius: var(--radius-xs); }
 
 @media (max-width: 820px) {
-  .site-headline { display: none; } /* on mobile it belongs to the homepage only */
+  .site-headline, .project-header .site-headline { display: none; } /* on mobile it belongs to the homepage only */
   .project {
     gap: var(--space-500);
-    /* the avatar row (avatar, space/100 around it, space/300 below), then space/600 */
-    padding: calc(var(--avatar-sm) + 2 * var(--space-100) + var(--space-300) + var(--space-600)) var(--space-500) var(--space-600);
+    padding: 0 var(--space-500) var(--space-600);
   }
+  .project-page { gap: var(--space-800); }
+  .project-header { padding-right: var(--space-100); }
   .project-intro { gap: var(--space-300); }
   .screens { grid-template-columns: 1fr; gap: var(--space-300); }
   .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
