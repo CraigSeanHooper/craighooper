@@ -190,6 +190,10 @@ h1, p { margin: 0; }
   padding: var(--project-top) var(--space-500) var(--space-900);
 }
 .description { max-width: var(--description-width); text-align: center; color: var(--text-primary); }
+/* Description with its "View it live" link under it (Foundations Link, md semibold) on desktop.
+   Phones show the eye icon instead, as in the mobile frames. */
+.project-intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-400); }
+.live-icon { display: none; }
 .screens { width: 100%; max-width: var(--project-width); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-500); }
 /* panels keep the Figma shape at any width, and the pictures scale inside them */
 .panel { position: relative; aspect-ratio: 473 / 520; overflow: clip; background: var(--surface-raised); border-radius: var(--radius-lg); }
@@ -227,7 +231,7 @@ h1, p { margin: 0; }
 
 /* Photo gallery (3687:269, mobile 3687:453). Reuses the painting panel above; the phone runs off the bottom of its panel. */
 .shot-gallery-mobile { width: calc(300 / 473 * 100%); top: calc(64 / 520 * 100%); translate: -50% 0; }
-.shot-gallery-mobile img { border-radius: var(--radius-sm); }
+.shot-gallery-mobile img { border-radius: var(--radius-xs); }
 
 @media (max-width: 820px) {
   .site-headline { display: none; } /* on mobile it belongs to the homepage only */
@@ -236,6 +240,9 @@ h1, p { margin: 0; }
     /* the avatar row (avatar, space/100 around it, space/300 below), then space/600 */
     padding: calc(var(--avatar-sm) + 2 * var(--space-100) + var(--space-300) + var(--space-600)) var(--space-500) var(--space-600);
   }
+  .project-intro { gap: var(--space-500); }
+  .live-text { display: none; }
+  .live-icon { display: block; }
   .screens { grid-template-columns: 1fr; gap: var(--space-300); }
   .panel { border-radius: var(--radius-md); aspect-ratio: 354 / 389; }
   .panel-wide { aspect-ratio: 354 / 234; }
@@ -262,7 +269,7 @@ h1, p { margin: 0; }
   .description { animation-delay: 0.10s; }
   .live-link   { animation-delay: 0.18s; }
   .description + .screens { animation-delay: 0.18s; }
-  .live-link + .screens   { animation-delay: 0.26s; }
+  .project-intro + .screens { animation-delay: 0.26s; }
   @keyframes rise { to { opacity: 1; translate: 0 0; } }
   @keyframes fade { to { opacity: 1; } }
 }
