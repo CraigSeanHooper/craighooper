@@ -77,10 +77,6 @@
     }   /* type: the body-sm class on the body element, so labels, values and tabs use it */
     /* controls take the text style around them; :where keeps this below any class, so Button's own style wins */
     :where(button, input, output) { font: inherit; color: inherit; }
-    /* labels and values keep 14/18 on phones, as in Figma (body/md/sm); the tabs carry body-sm, so they step down to 12/16 */
-    @media (max-width: 820px) {
-      body.body-sm { font-size: var(--font-size-14); line-height: var(--line-height-18); }
-    }
 
     /* ---------- squircle shapes ----------
        .sq elements get smoothed corners from effects.js, which writes the
