@@ -16,8 +16,6 @@
   --colour-neutral-95: #0d0d0d;
   --colour-neutral-100: #000000;
   --colour-accent-yellow: #fffbc6;
-  --colour-accent-green: #22c55e;
-  --colour-accent-red: #ef4444;
   --colour-black-alpha-0: #00000000;
   --colour-black-alpha-5: #0000000d;
   --colour-black-alpha-10: #0000001a;
@@ -283,8 +281,6 @@
   --surface-page: var(--colour-neutral-0);
   --surface-raised: var(--colour-neutral-5);
   --surface-accent: var(--colour-accent-yellow);
-  --surface-status-available: var(--colour-accent-green);
-  --surface-status-not-available: var(--colour-accent-red);
   --surface-button-primary: var(--colour-neutral-80);
   --surface-button-primary-hover: var(--colour-neutral-90);
   --surface-button-secondary: var(--colour-neutral-5);
@@ -308,7 +304,6 @@
   --icon-muted: var(--colour-neutral-50);
   --icon-link: var(--colour-neutral-70);
   --icon-link-hover: var(--colour-neutral-90);
-  --icon-on-accent: var(--colour-neutral-90);
   --icon-disabled: var(--colour-neutral-30);
   --icon-secondary-hover: var(--colour-neutral-80);
   --icon-button-primary: var(--colour-neutral-0);
@@ -334,8 +329,6 @@
     --surface-page: var(--colour-neutral-90);
     --surface-raised: var(--colour-neutral-95);
     --surface-accent: var(--colour-accent-yellow);
-    --surface-status-available: var(--colour-accent-green);
-    --surface-status-not-available: var(--colour-accent-red);
     --surface-button-primary: var(--colour-neutral-10);
     --surface-button-primary-hover: var(--colour-neutral-0);
     --surface-button-secondary: var(--colour-neutral-80);
@@ -359,7 +352,6 @@
     --icon-muted: var(--colour-neutral-50);
     --icon-link: var(--colour-neutral-20);
     --icon-link-hover: var(--colour-neutral-10);
-    --icon-on-accent: var(--colour-neutral-90);
     --icon-disabled: var(--colour-neutral-60);
     --icon-secondary-hover: var(--colour-neutral-20);
     --icon-button-primary: var(--colour-neutral-90);

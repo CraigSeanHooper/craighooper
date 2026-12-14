@@ -63,7 +63,7 @@ for rel, html in pages.items():
         sources[rel] = sources.get(rel, "") + "\n" + css
 
 defined_vars, defined_classes = set(), set()
-for js in (ROOT / "assets").glob("*.js"):   # values the site's scripts set while the page runs
+for js in [*(ROOT / "assets").glob("*.js"), *ROOT.glob("foundations-*.js")]:   # values the scripts set while the page runs
     defined_vars |= set(re.findall(r"setProperty\(\s*[\"'](--[\w-]+)", js.read_text(encoding="utf-8")))
 for text in sources.values():
     clean = strip_comments(text)

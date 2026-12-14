@@ -60,7 +60,7 @@ h1, p { margin: 0; }
   grid-template-areas:
     "top   top    top"
     "middle middle middle"
-    "links email .";
+    "links email updated";
   padding: var(--page-padding);
 }
 .bottom { display: contents; }
@@ -68,6 +68,8 @@ h1, p { margin: 0; }
 .middle   { grid-area: middle; justify-self: center; min-height: 0; display: flex; flex-direction: column; align-items: center; }
 .links    { grid-area: links; align-self: end; }
 .email    { grid-area: email; align-self: end; }
+/* Figma: last-updated-wrapper. The last publish, bottom right, level with the email. */
+.updated  { grid-area: updated; align-self: end; justify-self: end; margin: 0; color: var(--text-secondary); }
 
 /* the photo: square corners (radius/none) */
 .photo {
@@ -76,6 +78,32 @@ h1, p { margin: 0; }
   width: auto; aspect-ratio: 1;   /* stays square as it shrinks */
   object-fit: cover;
   border-radius: var(--radius-none);
+}
+
+/* The photo stack (Figma: photos 3773:131). The box is the front photo's size and shrinks
+   like the single photo did; the three photos sit in it, fanned out as in Figma.
+   Slot 0 is the front. Offsets are fractions of the photo's size, so the fan scales with it. */
+.stack { position: relative; overflow: visible; }
+.card {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; border-radius: var(--radius-md);
+  translate: var(--x) var(--y); rotate: var(--r);
+  user-select: none; -webkit-user-select: none; pointer-events: none;
+}
+/* raw ok: positions and tilt measured from the Figma frame (photos 3773:131), as fractions of the photo */
+.card[data-slot="0"] { --x: 21.8%;  --y: -1.7%; --r: 0deg;  z-index: 3; }
+.card[data-slot="1"] { --x: -3.4%;  --y: 0%;    --r: -2deg; z-index: 2; }
+.card[data-slot="2"] { --x: -25.3%; --y: 1.7%;  --r: -4deg; z-index: 1; }
+/* The button sits over the front photo: it's what you click, tap or tab to. */
+.stack-next {
+  position: absolute; inset: 0; z-index: 4; translate: 21.8% -1.7%; /* raw ok: same place as slot 0 */
+  padding: 0; border: 0; background: none;
+  border-radius: var(--radius-md);
+}
+.stack-next:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--space-50); }
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), rotate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .card.moving { transition: none; }
 }
 
 /* project links, three lines, space/25 apart */
@@ -148,7 +176,7 @@ h1, p { margin: 0; }
     gap: var(--space-500);
     padding-top: var(--space-500);   /* keeps space/500 under the photo on short screens */
   }
-  .links, .email { align-self: auto; }
+  .links, .email, .updated { align-self: auto; justify-self: auto; }
 }
 
 /* ---------------- MOBILE (≤820px) ---------------- */
@@ -261,7 +289,7 @@ h1, p { margin: 0; }
 /* Everything fades in and rises space/100, one after another. The avatar and social
    icons only fade, so the corners always land exactly in place. */
 @media (prefers-reduced-motion: no-preference) {
-  .avatar-wrap, .social, .intro, .photo, .headline, .links, .email, .site-headline, .description, .live-link, .screens {
+  .avatar-wrap, .social, .intro, .photo, .headline, .links, .email, .updated, .site-headline, .description, .live-link, .screens {
     opacity: 0;
     translate: 0 var(--space-100);
     animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
@@ -272,6 +300,7 @@ h1, p { margin: 0; }
   .photo    { animation-delay: 0.26s; }
   .links    { animation-delay: 0.34s; }
   .email    { animation-delay: 0.42s; }
+  .updated  { animation-delay: 0.50s; }
   .description { animation-delay: 0.10s; }
   .live-link   { animation-delay: 0.18s; }
   .description + .screens { animation-delay: 0.18s; }
