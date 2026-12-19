@@ -119,7 +119,6 @@ h1, p { margin: 0; }
 }
 .icon-link::before { content: ""; position: absolute; inset: calc(-1 * var(--space-50)); } /* easier to hit */
 .icon-link svg { display: block; width: 100%; height: 100%; }
-.icon-link svg * { vector-effect: non-scaling-stroke; }   /* stroke stays 1.5 at any icon size */
 
 /* Cosmos: six dots on a surface/raised circle, one icon size up so the dots stay clear.
    A full circle, so no corner smoothing; its focus ring is a plain round outline. */

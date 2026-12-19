@@ -1,6 +1,37 @@
 /* Foundations components. Plain classes that work on any HTML; needs foundations-tokens.css first.
    Every value comes from a token. */
 
+/* Icon: <svg class="icon" aria-hidden="true"><use href="foundations-icons.svg#plus"/></svg>
+   The drawings live in foundations-icons.svg, one per Figma icon, named as in Figma without
+   "icon/". Size: icon-lg (24) by default; icon-sm, icon-md, icon-xl. The line stays stroke/icon
+   at any size (the file sets that on each drawing). Colour icon/primary; inside a link or button it turns icon/primary-hover on hover.
+   Inside Link and Button the component's own icon size and colour win. If the icon is the
+   only thing in a link or button, give that link or button an aria-label. */
+.icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  inline-size: var(--icon-lg);
+  block-size: var(--icon-lg);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke-icon);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-sm { inline-size: var(--icon-sm); block-size: var(--icon-sm); }
+.icon-md { inline-size: var(--icon-md); block-size: var(--icon-md); }
+.icon-xl { inline-size: var(--icon-xl); block-size: var(--icon-xl); }
+/* Colour rules count for nothing, so a component's own icon colour always wins. */
+:where(.icon) {
+  color: var(--icon-primary);
+}
+@media (hover: hover) {
+  :where(a, button):where(:hover) > :where(.icon) {
+    color: var(--icon-primary-hover);
+  }
+}
+
 /* Link: <a class="link link-md" href="…">Label</a>
    Size and weight come from a link text-style class (link-[size], link-semibold-[size],
    link-bold-[size]); those step down to the phone sizes at 820px. Pick the one that matches
