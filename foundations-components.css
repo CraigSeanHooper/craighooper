@@ -214,7 +214,7 @@
    Fully rounded ends (radius/full) set it apart from buttons; no corner smoothing, as in Figma. */
 .tag {
   display: inline-block;
-  padding: var(--space-100) var(--space-300);
+  padding: var(--space-50) var(--space-300);
   border-radius: var(--radius-full);
   background: var(--surface-tag);
   color: var(--text-tag);
