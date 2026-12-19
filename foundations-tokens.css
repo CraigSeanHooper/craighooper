@@ -1,21 +1,47 @@
-/* Built from foundations-tokens.zip (Figma, DTCG). Token names unchanged: dots become hyphens. */
+/* Built from foundations-tokens.zip (Figma, DTCG). Token names unchanged: dots become hyphens.
+   Brand tokens start with --brand- so they don't clash with Typography's font names. */
+
+/* brand: one block per project. Pick one on <html>, e.g. <html data-brand="craig">.
+   Craig is the default, so pages without the switch look the same. */
+:root,
+[data-brand="craig"] {
+  --brand-colour-neutral-0: var(--colour-grey-0);
+  --brand-colour-neutral-5: var(--colour-grey-5);
+  --brand-colour-neutral-10: var(--colour-grey-10);
+  --brand-colour-neutral-20: var(--colour-grey-20);
+  --brand-colour-neutral-30: var(--colour-grey-30);
+  --brand-colour-neutral-40: var(--colour-grey-40);
+  --brand-colour-neutral-50: var(--colour-grey-50);
+  --brand-colour-neutral-60: var(--colour-grey-60);
+  --brand-colour-neutral-70: var(--colour-grey-70);
+  --brand-colour-neutral-80: var(--colour-grey-80);
+  --brand-colour-neutral-90: var(--colour-grey-90);
+  --brand-colour-neutral-95: var(--colour-grey-95);
+  --brand-colour-neutral-100: var(--colour-grey-100);
+  --brand-colour-accent: var(--colour-yellow);
+  --brand-font-family-heading: var(--font-family-melange);
+  --brand-font-family-body: var(--font-family-melange);
+  --brand-font-weight-regular: var(--font-weight-regular);
+  --brand-font-weight-semibold: var(--font-weight-semibold);
+  --brand-font-weight-bold: var(--font-weight-bold);
+}
 
 :root {
   /* primitives */
-  --colour-neutral-0: #ffffff;
-  --colour-neutral-5: #f2f2f2;
-  --colour-neutral-10: #e6e6e6;
-  --colour-neutral-20: #cccccc;
-  --colour-neutral-30: #b3b3b3;
-  --colour-neutral-40: #999999;
-  --colour-neutral-50: #808080;
-  --colour-neutral-60: #666666;
-  --colour-neutral-70: #4d4d4d;
-  --colour-neutral-80: #333333;
-  --colour-neutral-90: #1a1a1a;
-  --colour-neutral-95: #0d0d0d;
-  --colour-neutral-100: #000000;
-  --colour-accent-yellow: #fffbc6;
+  --colour-grey-0: #ffffff;
+  --colour-grey-5: #f2f2f2;
+  --colour-grey-10: #e6e6e6;
+  --colour-grey-20: #cccccc;
+  --colour-grey-30: #b3b3b3;
+  --colour-grey-40: #999999;
+  --colour-grey-50: #808080;
+  --colour-grey-60: #666666;
+  --colour-grey-70: #4d4d4d;
+  --colour-grey-80: #333333;
+  --colour-grey-90: #1a1a1a;
+  --colour-grey-95: #0d0d0d;
+  --colour-grey-100: #000000;
+  --colour-yellow: #fffbc6;
   --colour-black-alpha-0: #00000000;
   --colour-black-alpha-5: #0000000d;
   --colour-black-alpha-10: #0000001a;
@@ -244,13 +270,13 @@
   --line-height-94: var(--scale-line-height-94);
   --line-height-96: var(--scale-line-height-96);
   --line-height-98: var(--scale-line-height-98);
-  --font-family-heading: var(--font-family-melange);
-  --font-family-body: var(--font-family-melange);
-  --font-family-body-strong: var(--font-family-melange);
-  --font-style-heading: var(--font-weight-semibold);
-  --font-style-body: var(--font-weight-regular);
-  --font-style-body-semibold: var(--font-weight-semibold);
-  --font-style-body-bold: var(--font-weight-bold);
+  --font-family-heading: var(--brand-font-family-heading);
+  --font-family-body: var(--brand-font-family-body);
+  --font-family-body-strong: var(--brand-font-family-body);
+  --font-style-heading: var(--brand-font-weight-semibold);
+  --font-style-body: var(--brand-font-weight-regular);
+  --font-style-body-semibold: var(--brand-font-weight-semibold);
+  --font-style-body-bold: var(--brand-font-weight-bold);
   --letter-spacing-heading: var(--scale-letter-spacing--0-5);
   --letter-spacing-body: var(--scale-letter-spacing-0);
 
@@ -267,102 +293,106 @@
   --shadow-xl-up: 0px -7px 25.5px 0px #0000000c, 0px -27px 48px 0px #00000009, 0px -61px 66px 0px #00000006, 0px -109px 76.5px 0px #00000002;
 
   /* colour: light */
-  --text-primary: var(--colour-neutral-90);
-  --text-secondary: var(--colour-neutral-70);
-  --text-muted: var(--colour-neutral-50);
-  --text-link: var(--colour-neutral-70);
-  --text-link-hover: var(--colour-neutral-90);
-  --text-on-accent: var(--colour-neutral-90);
-  --text-inverse: var(--colour-neutral-0);
+  --text-primary: var(--brand-colour-neutral-90);
+  --text-secondary: var(--brand-colour-neutral-70);
+  --text-muted: var(--brand-colour-neutral-50);
+  --text-link: var(--brand-colour-neutral-70);
+  --text-link-hover: var(--brand-colour-neutral-90);
+  --text-on-accent: var(--brand-colour-neutral-90);
+  --text-inverse: var(--brand-colour-neutral-0);
   --text-button-label-primary: var(--text-inverse);
   --text-button-label-secondary: var(--text-primary);
   --text-button-label-tertiary: var(--text-primary);
-  --text-button-label-disabled: var(--colour-neutral-50);
-  --surface-page: var(--colour-neutral-0);
-  --surface-raised: var(--colour-neutral-5);
-  --surface-accent: var(--colour-accent-yellow);
-  --surface-button-primary: var(--colour-neutral-80);
-  --surface-button-primary-hover: var(--colour-neutral-90);
-  --surface-button-secondary: var(--colour-neutral-5);
-  --surface-button-secondary-hover: var(--colour-neutral-10);
-  --surface-grabber: var(--colour-neutral-20);
-  --surface-field: var(--colour-neutral-0);
+  --text-button-label-disabled: var(--brand-colour-neutral-50);
+  --text-tag: var(--brand-colour-neutral-70);
+  --surface-page: var(--brand-colour-neutral-0);
+  --surface-raised: var(--brand-colour-neutral-5);
+  --surface-accent: var(--brand-colour-accent);
+  --surface-button-primary: var(--brand-colour-neutral-80);
+  --surface-button-primary-hover: var(--brand-colour-neutral-90);
+  --surface-button-secondary: var(--brand-colour-neutral-5);
+  --surface-button-secondary-hover: var(--brand-colour-neutral-10);
+  --surface-grabber: var(--brand-colour-neutral-20);
+  --surface-field: var(--brand-colour-neutral-0);
   --surface-scrim: var(--colour-black-alpha-80);
-  --surface-handle: var(--colour-neutral-0);
-  --surface-tooltip: var(--colour-neutral-80);
-  --surface-slider-track: var(--colour-neutral-10);
-  --surface-slider-fill: var(--colour-neutral-90);
-  --surface-button-disabled: var(--colour-neutral-20);
-  --surface-button-tertiary-hover: var(--colour-neutral-5);
-  --border-subtle: var(--colour-neutral-10);
-  --border-focus: var(--colour-neutral-90);
-  --border-handle: var(--colour-neutral-20);
-  --border-selected: var(--colour-neutral-90);
-  --icon-primary: var(--colour-neutral-80);
-  --icon-primary-hover: var(--colour-neutral-90);
-  --icon-secondary: var(--colour-neutral-70);
-  --icon-muted: var(--colour-neutral-50);
-  --icon-link: var(--colour-neutral-70);
-  --icon-link-hover: var(--colour-neutral-90);
-  --icon-disabled: var(--colour-neutral-30);
-  --icon-secondary-hover: var(--colour-neutral-80);
-  --icon-button-primary: var(--colour-neutral-0);
-  --icon-button-secondary: var(--colour-neutral-90);
-  --icon-button-tertiary: var(--colour-neutral-90);
-  --icon-button-disabled: var(--colour-neutral-50);
+  --surface-handle: var(--brand-colour-neutral-0);
+  --surface-tooltip: var(--brand-colour-neutral-80);
+  --surface-slider-track: var(--brand-colour-neutral-10);
+  --surface-slider-fill: var(--brand-colour-neutral-90);
+  --surface-button-disabled: var(--brand-colour-neutral-20);
+  --surface-button-tertiary-hover: var(--brand-colour-neutral-5);
+  --surface-tag: var(--brand-colour-neutral-5);
+  --border-subtle: var(--brand-colour-neutral-10);
+  --border-focus: var(--brand-colour-neutral-90);
+  --border-handle: var(--brand-colour-neutral-20);
+  --border-selected: var(--brand-colour-neutral-90);
+  --icon-primary: var(--brand-colour-neutral-80);
+  --icon-primary-hover: var(--brand-colour-neutral-90);
+  --icon-secondary: var(--brand-colour-neutral-70);
+  --icon-muted: var(--brand-colour-neutral-50);
+  --icon-link: var(--brand-colour-neutral-70);
+  --icon-link-hover: var(--brand-colour-neutral-90);
+  --icon-disabled: var(--brand-colour-neutral-30);
+  --icon-secondary-hover: var(--brand-colour-neutral-80);
+  --icon-button-primary: var(--brand-colour-neutral-0);
+  --icon-button-secondary: var(--brand-colour-neutral-90);
+  --icon-button-tertiary: var(--brand-colour-neutral-90);
+  --icon-button-disabled: var(--brand-colour-neutral-50);
 }
 
 /* colour: dark, following the device */
 @media (prefers-color-scheme: dark) {
   :root {
-    --text-primary: var(--colour-neutral-10);
-    --text-secondary: var(--colour-neutral-20);
-    --text-muted: var(--colour-neutral-50);
-    --text-link: var(--colour-neutral-20);
-    --text-link-hover: var(--colour-neutral-10);
-    --text-on-accent: var(--colour-neutral-90);
-    --text-inverse: var(--colour-neutral-0);
-    --text-button-label-primary: var(--colour-neutral-90);
+    --text-primary: var(--brand-colour-neutral-10);
+    --text-secondary: var(--brand-colour-neutral-20);
+    --text-muted: var(--brand-colour-neutral-50);
+    --text-link: var(--brand-colour-neutral-20);
+    --text-link-hover: var(--brand-colour-neutral-10);
+    --text-on-accent: var(--brand-colour-neutral-90);
+    --text-inverse: var(--brand-colour-neutral-0);
+    --text-button-label-primary: var(--brand-colour-neutral-90);
     --text-button-label-secondary: var(--text-primary);
     --text-button-label-tertiary: var(--text-primary);
-    --text-button-label-disabled: var(--colour-neutral-60);
-    --surface-page: var(--colour-neutral-90);
-    --surface-raised: var(--colour-neutral-95);
-    --surface-accent: var(--colour-accent-yellow);
-    --surface-button-primary: var(--colour-neutral-10);
-    --surface-button-primary-hover: var(--colour-neutral-0);
-    --surface-button-secondary: var(--colour-neutral-80);
-    --surface-button-secondary-hover: var(--colour-neutral-70);
-    --surface-grabber: var(--colour-neutral-50);
-    --surface-field: var(--colour-neutral-90);
+    --text-button-label-disabled: var(--brand-colour-neutral-60);
+    --text-tag: var(--brand-colour-neutral-20);
+    --surface-page: var(--brand-colour-neutral-90);
+    --surface-raised: var(--brand-colour-neutral-95);
+    --surface-accent: var(--brand-colour-accent);
+    --surface-button-primary: var(--brand-colour-neutral-10);
+    --surface-button-primary-hover: var(--brand-colour-neutral-0);
+    --surface-button-secondary: var(--brand-colour-neutral-80);
+    --surface-button-secondary-hover: var(--brand-colour-neutral-70);
+    --surface-grabber: var(--brand-colour-neutral-50);
+    --surface-field: var(--brand-colour-neutral-90);
     --surface-scrim: var(--colour-black-alpha-80);
-    --surface-handle: var(--colour-neutral-90);
-    --surface-tooltip: var(--colour-neutral-70);
-    --surface-slider-track: var(--colour-neutral-70);
-    --surface-slider-fill: var(--colour-neutral-10);
-    --surface-button-disabled: var(--colour-neutral-80);
-    --surface-button-tertiary-hover: var(--colour-neutral-80);
-    --border-subtle: var(--colour-neutral-80);
-    --border-focus: var(--colour-neutral-10);
-    --border-handle: var(--colour-neutral-70);
-    --border-selected: var(--colour-neutral-10);
-    --icon-primary: var(--colour-neutral-20);
-    --icon-primary-hover: var(--colour-neutral-10);
-    --icon-secondary: var(--colour-neutral-30);
-    --icon-muted: var(--colour-neutral-50);
-    --icon-link: var(--colour-neutral-20);
-    --icon-link-hover: var(--colour-neutral-10);
-    --icon-disabled: var(--colour-neutral-60);
-    --icon-secondary-hover: var(--colour-neutral-20);
-    --icon-button-primary: var(--colour-neutral-90);
-    --icon-button-secondary: var(--colour-neutral-10);
-    --icon-button-tertiary: var(--colour-neutral-10);
-    --icon-button-disabled: var(--colour-neutral-60);
+    --surface-handle: var(--brand-colour-neutral-90);
+    --surface-tooltip: var(--brand-colour-neutral-70);
+    --surface-slider-track: var(--brand-colour-neutral-70);
+    --surface-slider-fill: var(--brand-colour-neutral-10);
+    --surface-button-disabled: var(--brand-colour-neutral-80);
+    --surface-button-tertiary-hover: var(--brand-colour-neutral-80);
+    --surface-tag: var(--brand-colour-neutral-95);
+    --border-subtle: var(--brand-colour-neutral-80);
+    --border-focus: var(--brand-colour-neutral-10);
+    --border-handle: var(--brand-colour-neutral-70);
+    --border-selected: var(--brand-colour-neutral-10);
+    --icon-primary: var(--brand-colour-neutral-20);
+    --icon-primary-hover: var(--brand-colour-neutral-10);
+    --icon-secondary: var(--brand-colour-neutral-30);
+    --icon-muted: var(--brand-colour-neutral-50);
+    --icon-link: var(--brand-colour-neutral-20);
+    --icon-link-hover: var(--brand-colour-neutral-10);
+    --icon-disabled: var(--brand-colour-neutral-60);
+    --icon-secondary-hover: var(--brand-colour-neutral-20);
+    --icon-button-primary: var(--brand-colour-neutral-90);
+    --icon-button-secondary: var(--brand-colour-neutral-10);
+    --icon-button-tertiary: var(--brand-colour-neutral-10);
+    --icon-button-disabled: var(--brand-colour-neutral-60);
   }
 }
 
-/* text styles: class names match Figma, e.g. h1/lg is .h1 and body/md/lg is .body-md.
-   Desktop (/lg) values by default; the /sm values apply at 820px wide and below. */
+/* text styles: one class per Figma style pair, e.g. h1/large and h1/small are .h1, body/large/sm and body/small/sm are .body-sm.
+   Desktop (/large) values by default; the /small values apply at 820px wide and below. */
 .h1 {
   font-family: var(--font-family-heading);
   font-weight: var(--font-style-heading);

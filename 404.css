@@ -12,11 +12,11 @@
 /* The 404 looks the same in light and dark, so it keeps the light colours here,
    after the Foundations file's dark ones. */
 :root {
-  --text-primary:   var(--colour-neutral-90);
-  --icon-link: var(--colour-neutral-70);
-  --icon-link-hover:   var(--colour-neutral-90);
-  --surface-page:   var(--colour-neutral-0);
-  --border-focus:   var(--colour-neutral-90);
+  --text-primary:   var(--brand-colour-neutral-90);
+  --icon-link: var(--brand-colour-neutral-70);
+  --icon-link-hover:   var(--brand-colour-neutral-90);
+  --surface-page:   var(--brand-colour-neutral-0);
+  --border-focus:   var(--brand-colour-neutral-90);
 
   /* blob artwork: the large mass (the accents never change) */
   --blob-mass: #000000;   /* raw ok: artwork colour */
@@ -26,11 +26,11 @@
    <html> has the light-dark class, so the 404 stays as it is. */
 @media (prefers-color-scheme: dark) {
   .light-dark {
-    --text-primary:   var(--colour-neutral-10);
-    --icon-link: var(--colour-neutral-20);
-    --icon-link-hover:   var(--colour-neutral-10);
-    --surface-page:   var(--colour-neutral-90);
-    --border-focus:   var(--colour-neutral-10);
+    --text-primary:   var(--brand-colour-neutral-10);
+    --icon-link: var(--brand-colour-neutral-20);
+    --icon-link-hover:   var(--brand-colour-neutral-10);
+    --surface-page:   var(--brand-colour-neutral-90);
+    --border-focus:   var(--brand-colour-neutral-10);
   }
 }
 
@@ -106,7 +106,7 @@ h1, p { margin: 0; font-weight: inherit; }
   min-height: 100vh;
   min-height: 100dvh;
   overflow: hidden;
-  background: var(--colour-neutral-90) url("/assets/bg-404-desktop.jpg") center / cover no-repeat;
+  background: var(--brand-colour-neutral-90) url("/assets/bg-404-desktop.jpg") center / cover no-repeat;
   background-image: image-set(
     url("/assets/bg-404-desktop.avif") type("image/avif"),
     url("/assets/bg-404-desktop.jpg") type("image/jpeg")
