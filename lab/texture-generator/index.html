@@ -26,7 +26,7 @@
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="/assets/fonts/KMRMelangeGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/foundations-tokens.css?v=4">
-  <link rel="stylesheet" href="/foundations-components.css?v=5">
+  <link rel="stylesheet" href="/foundations-components.css?v=6">
   <script src="/foundations-components.js?v=3" defer></script>
   <style>
     /* Melange: headings SemiBold, everything else Regular (the text-style classes in foundations-tokens.css) */
@@ -141,15 +141,11 @@
     .rail-btn:disabled, .rail-btn:disabled:hover { --sq-line: transparent; --sq-fill: transparent; color: var(--icon-disabled); cursor: default; }
 
     /* ---------- avatar: top of the rail ---------- */
-    /* avatar/static Size=Small: a 32 circle, the drawing itself, no padding. A full circle: no smoothing */
-    .avatar {
-      display: grid; place-items: center; width: var(--avatar-sm); height: var(--avatar-sm);
-      border-radius: var(--radius-full); background: var(--surface-page);
-    }
+    /* Foundations Avatar (.avatar, foundations-components.css): size, focus ring and the hover spin.
+       The rail's is Large (48); below 1024 the rail hides and avatar-mobile, Small (32), sits over the photo. */
+    .avatar { background: var(--surface-page); }
     .avatar-mobile { display: none; }
-    .avatar img { display: block; width: var(--avatar-sm); height: var(--avatar-sm); }
-    /* Focus: border/focus at stroke/md, on the edge of the circle, no gap */
-    .avatar:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: calc(var(--stroke-md) * -1); }
+    .avatar-mobile > img { inline-size: var(--avatar-sm); block-size: var(--avatar-sm); }
 
     /* ---------- email link: top right (Figma "link-email": link-semibold/lg, 16 in; phones link-semibold/lg/sm, 12 in) ---------- */
     .contact { position: fixed; top: var(--space-300); right: var(--space-300); z-index: 1; }
@@ -160,15 +156,6 @@
     }
     /* touch: an invisible tap area, 12 more above and below (44 tall on phones), the look unchanged */
     @media (pointer: coarse) { .link-email::before { content: ""; position: absolute; inset: calc(var(--space-200) * -1); } }
-    /* Hover on desktop: the avatar spins (with the homepage's sparkle sound), as on the homepage */
-    @media (hover: hover) and (min-width: 1024px) {
-      .rail .avatar:hover { animation: avatar-spin 0.55s cubic-bezier(0.7, 0, 0.3, 1); }
-    }
-    @media (prefers-reduced-motion: reduce) { .rail .avatar:hover { animation: none; } }
-    @keyframes avatar-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    /* desktop rail: avatar/static Size=Large, a 48 circle */
-    .rail .avatar { width: var(--avatar-lg); height: var(--avatar-lg); }
-    .rail .avatar img { width: var(--avatar-lg); height: var(--avatar-lg); }
 
     /* ---------- panel: all four sections, scrolling on its own ---------- */
     /* desktop: the panel floats 8px in from the top and bottom, 16px squircle corners, a 1px outline, shadow/xs.

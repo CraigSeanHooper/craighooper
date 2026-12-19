@@ -189,3 +189,52 @@
   color: var(--text-tag);
   white-space: nowrap;
 }
+
+/* Avatar: <a class="avatar" href="/" aria-label="Name"><img src="…" alt="" width="48" height="48"></a>
+   A round photo or drawing of a person. Works on <a>, <button> or a plain <span> when it can't be
+   clicked. Large (avatar/lg, 48) on desktop, Small (avatar/sm, 32) at 820px and below.
+   Hover (a link or button only, above 820px): it spins a full turn, which Figma shows as the image turned 90°.
+   Skipped for people who ask for reduced motion. Focus: a stroke/md border/focus ring drawn inside
+   the circle. */
+.avatar {
+  display: inline-block;
+  flex: none;
+  padding: var(--space-0);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: inherit;
+  line-height: 0;
+  vertical-align: top;   /* no gap under it from the text line it sits in */
+}
+.avatar:is(a, button) {
+  cursor: pointer;
+}
+.avatar > img {
+  display: block;
+  inline-size: var(--avatar-lg);
+  block-size: var(--avatar-lg);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+.avatar:focus-visible {
+  outline: var(--stroke-md) solid var(--border-focus);
+  outline-offset: calc(-1 * var(--stroke-md));
+}
+@media (hover: hover) and (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  .avatar:is(a, button):hover {
+    animation: avatar-spin 0.55s cubic-bezier(0.7, 0, 0.3, 1);   /* raw ok: Foundations has no motion tokens; the site's spin */
+  }
+}
+@keyframes avatar-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Phones: Small. */
+@media (max-width: 820px) {
+  .avatar > img {
+    inline-size: var(--avatar-sm);
+    block-size: var(--avatar-sm);
+  }
+}
