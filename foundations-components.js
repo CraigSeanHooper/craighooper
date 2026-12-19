@@ -1,11 +1,11 @@
 /* Foundations components: corner smoothing.
-   Gives .button and .tag Figma's 100% corner smoothing (and .button's focus ring too).
+   Gives .button Figma's 100% corner smoothing, on its fill and on its focus ring.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
-   Without it, they keep plain rounded corners, and buttons a plain focus ring.
+   Without it, buttons keep plain rounded corners and a plain focus ring.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
-  const SELECTOR = ".button, .tag";
+  const SELECTOR = ".button";
   const rad = (deg) => (deg * Math.PI) / 180;
   const n = (v) => v.toFixed(4);
 

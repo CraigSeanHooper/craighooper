@@ -180,16 +180,12 @@
 /* Tag: <span class="tag body-sm">Label</span>
    A word or two that groups content, such as photo tags on a gallery tile. It can't be clicked,
    so it has no states. The text style is always body-sm, which steps down at 820px.
-   Corners: foundations-components.js smooths them 100%, as in Figma. Without it they stay
-   plain rounded. */
+   Fully rounded ends (radius/full) set it apart from buttons; no corner smoothing, as in Figma. */
 .tag {
   display: inline-block;
   padding: var(--space-100) var(--space-300);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--surface-tag);
   color: var(--text-tag);
   white-space: nowrap;
-}
-.tag[data-smooth-ready] {
-  clip-path: var(--smooth-shape);
 }
