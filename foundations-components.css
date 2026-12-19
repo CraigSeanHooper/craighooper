@@ -184,8 +184,8 @@
    plain rounded. */
 .tag {
   display: inline-block;
-  padding: var(--space-50) var(--space-200);
-  border-radius: var(--radius-xs);
+  padding: var(--space-100) var(--space-300);
+  border-radius: var(--radius-sm);
   background: var(--surface-tag);
   color: var(--text-tag);
   white-space: nowrap;
