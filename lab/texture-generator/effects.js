@@ -875,7 +875,6 @@
       tip.style.top = (r.top + r.height / 2) + "px";
       tip.classList.toggle("instant", instant || warm);
       if (tip.hidden) { tip.classList.remove("on"); tip.hidden = false; }
-      shape(box);   // re-shape now for the new label, so no frame shows the old shape
       tip.classList.add("on");
       current = btn; warm = true;
     }

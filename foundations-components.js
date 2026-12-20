@@ -1,11 +1,12 @@
 /* Foundations components: corner smoothing.
-   Gives .button Figma's 100% corner smoothing, on its fill and on its focus ring.
+   Gives .button and .tooltip Figma's 100% corner smoothing: the button's fill and focus ring,
+   the tooltip's fill and edge.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
-   Without it, buttons keep plain rounded corners and a plain focus ring.
+   Without it, both keep plain rounded corners.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
-  const SELECTOR = ".button";
+  const SELECTOR = ".button, .tooltip";
   const rad = (deg) => (deg * Math.PI) / 180;
   const n = (v) => v.toFixed(4);
 
@@ -58,18 +59,21 @@
     ].join(" ");
   }
 
-  // Hands the element its smoothed fill (--smooth-shape) and focus ring (--smooth-ring).
-  // The ring is --stroke-md wide, --stroke-md outside the element, as in Figma.
+  // Hands the element its smoothed outline (--smooth-shape), the same shape inset by
+  // --stroke-sm (--smooth-inner, a tooltip's fill inside its edge) and a focus ring
+  // (--smooth-ring), --stroke-md wide and --stroke-md outside the element, as in Figma.
   function smooth(el) {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
     if (!w || !h) return;
     const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
     const s = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stroke-md")) || 0;
+    const t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stroke-sm")) || 0;
     const gap = s;
     const outer = shape(w + 2 * (gap + s), h + 2 * (gap + s), r + gap + s);
     const inner = shape(w + 2 * gap, h + 2 * gap, r + gap, s, s);
     el.style.setProperty("--smooth-shape", `path('${shape(w, h, r)}')`);
+    el.style.setProperty("--smooth-inner", `path('${shape(w - 2 * t, h - 2 * t, Math.max(r - t, 0), t, t)}')`);
     el.style.setProperty("--smooth-ring", `path(evenodd, '${outer} ${inner}')`);
     el.setAttribute("data-smooth-ready", "");
   }

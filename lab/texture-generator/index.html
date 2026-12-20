@@ -25,9 +25,9 @@
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="/assets/fonts/KMRMelangeGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/foundations-tokens.css?v=4">
-  <link rel="stylesheet" href="/foundations-components.css?v=9">
-  <script src="/foundations-components.js?v=3" defer></script>
+  <link rel="stylesheet" href="/foundations-tokens.css?v=5">
+  <link rel="stylesheet" href="/foundations-components.css?v=10">
+  <script src="/foundations-components.js?v=4" defer></script>
   <style>
     /* Melange: headings SemiBold, everything else Regular (the text-style classes in foundations-tokens.css) */
     @font-face { font-family: "KMR Melange Grotesk"; src: url("/assets/fonts/KMRMelangeGrotesk-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -283,21 +283,19 @@
     }
     /* starting screen: "Choose photo" over a second +, centred as one block in the free space.
        Panel closed: centred in the window (half the rail's width left of the photo area's centre). */
-    /* rail tooltips (desktop only): dark grey label 16px right of the button, centred on it.
-       The wrapper carries the shadow, so the squircle clip doesn't cut it off. */
-    .tooltip {
+    /* rail tooltips (desktop only): the Foundations tooltip (.tooltip, in foundations-components.css),
+       16px right of the button, centred on it. This wrapper places it, fades it and carries the
+       shadow as a filter, so the shadow follows the smoothed corners. */
+    .tooltip-anchor {
       position: fixed; z-index: 10; pointer-events: none; filter: var(--shadow-sm);
       opacity: 0; transform: translateY(-50%);   /* fades in and out; never scales */
       transition: opacity 125ms cubic-bezier(0.23, 1, 0.32, 1);
     }
-    .tooltip[hidden] { display: none; }
-    .tooltip.on { opacity: 1; pointer-events: auto; }   /* the pointer can rest on it without it vanishing */
-    .tooltip.instant { transition: none; }
-    .tooltip-box {
-      --sq-line: var(--surface-tooltip); --sq-fill: var(--surface-tooltip);   /* radius/sm (8px), the .sq default */
-      display: block; padding: var(--space-50) var(--space-200); white-space: nowrap;
-      color: var(--text-inverse);   /* type: body-xs */
-    }
+    .tooltip-anchor[hidden] { display: none; }
+    .tooltip-anchor.on { opacity: 1; pointer-events: auto; }   /* the pointer can rest on it without it vanishing */
+    .tooltip-anchor.instant { transition: none; }
+    .tooltip-anchor .tooltip { display: block; box-shadow: inset 0 0 0 var(--stroke-sm) var(--border-tooltip); }   /* the wrapper's filter is its shadow */
+    .tooltip-anchor .tooltip[data-smooth-ready] { box-shadow: none; }
 
     .start { display: flex; flex-direction: column; align-items: center; gap: var(--space-300); }
     .app:not(.open) .start { transform: translateX(calc(var(--rail-width) / -2)); }
@@ -408,7 +406,7 @@
 </head>
 <body class="body-sm">
 
-  <div class="tooltip" id="tooltip" aria-hidden="true" hidden><span class="tooltip-box body-xs sq"></span></div>
+  <div class="tooltip-anchor" id="tooltip" aria-hidden="true" hidden><span class="tooltip body-semibold-xs"></span></div>
 
   <div class="app">
     <!-- small screens: avatar top-left, over the photo area -->
