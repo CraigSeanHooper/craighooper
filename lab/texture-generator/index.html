@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-typography="inter">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -24,14 +24,14 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
-  <link rel="preload" href="/assets/fonts/KMRMelangeGrotesk-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/foundations-tokens.css?v=5">
-  <link rel="stylesheet" href="/foundations-components.css?v=11">
-  <script src="/foundations-components.js?v=5" defer></script>
+  <link rel="preload" href="/assets/fonts/InterFoundations-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/foundations-tokens.css?v=6">
+  <link rel="stylesheet" href="/foundations-components.css?v=12">
+  <script src="/foundations-components.js?v=6" defer></script>
   <style>
-    /* Melange: headings SemiBold, everything else Regular (the text-style classes in foundations-tokens.css) */
-    @font-face { font-family: "KMR Melange Grotesk"; src: url("/assets/fonts/KMRMelangeGrotesk-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
-    @font-face { font-family: "KMR Melange Grotesk"; src: url("/assets/fonts/KMRMelangeGrotesk-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+    /* Inter (Foundations' Inter typography mode, set on <html>, as in the Lab Figma): headings SemiBold, everything else Regular */
+    @font-face { font-family: "Inter Foundations"; src: url("/assets/fonts/InterFoundations-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+    @font-face { font-family: "Inter Foundations"; src: url("/assets/fonts/InterFoundations-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 
     /* Colour, space, radius, stroke and type come from /foundations-tokens.css (Light and Dark).
        Here: this tool's own layout sizes, and the shadows as drop-shadow filters so they follow the
@@ -40,8 +40,7 @@
       --rail-width: calc(var(--avatar-lg) + var(--space-100) * 2);   /* 64: the 48 avatar with 8 each side */
       --panel-width: 380px;
       --rail-button: var(--scale-base-40);
-      --control-height: var(--scale-base-32);   /* tabs, hex boxes */
-      --tab-width: var(--scale-base-80);
+      --control-height: var(--scale-base-32);   /* hex boxes */
       --swatch: var(--scale-base-24);
       --chip: var(--scale-base-32);
       --label-column: var(--scale-base-80);   /* as wide as "Highlights", so the hex boxes line up */
@@ -67,7 +66,7 @@
     * { box-sizing: border-box; }
     /* no iPhone tap flash: Safari's grey tap rectangle ignores the squircle corners; every control shows its own pressed or selected state */
     * { -webkit-tap-highlight-color: transparent; }
-    html { color-scheme: light dark; background: var(--surface-page); font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1; }   /* Melange salt, Alt R + Round Punctuation, on all text (the text style classes set the same) */
+    html { color-scheme: light dark; background: var(--surface-page); font-feature-settings: "salt" 1, "ss08" 1, "ss10" 1; }   /* the text styles' Melange features; Inter Foundations ignores them, so switching back to Melange needs no change here */
     body {
       margin: 0; height: 100vh; height: 100dvh;
       background: var(--surface-page); color: var(--text-primary);
@@ -197,16 +196,6 @@
     .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-100); }
     .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); }
     .stack > * + * { margin-top: var(--space-300); }
-
-    /* tabs (colour mode, format): plain text; the selected one sits on the yellow */
-    .tabs { display: flex; gap: var(--space-50); }
-    .tabs button {
-      --sq-line: transparent; --sq-fill: transparent;
-      width: var(--tab-width); height: var(--control-height); padding: 0 var(--space-200);
-      cursor: pointer; color: var(--text-muted);
-    }
-    @media (hover: hover) { .tabs button:hover { color: var(--text-primary); } }
-    .tabs button[aria-pressed="true"] { --sq-line: var(--surface-accent); --sq-fill: var(--surface-accent); color: var(--text-on-accent); }
 
     /* slider: a 16px grey bar filled to the value in near-black; the value reads out above it.
        Sliders running from -100 to 100 fill out from the centre (0). The real range input
@@ -399,8 +388,6 @@
       .dialog #quality-field { margin-bottom: var(--space-300); }
       .dialog .button { margin-top: auto; }   /* Download sits at the bottom of the sheet */
 
-      /* tabs sit edge to edge */
-      .tabs { gap: 0; }
     }
   </style>
 </head>
@@ -436,10 +423,10 @@
       <div class="panel-body" id="panel-body">
         <section class="section stack" id="sec-colour">
           <h2 class="heading body-semibold-xs"><svg class="icon" aria-hidden="true"><use href="/foundations-icons.svg?v=1#colour-swatch"/></svg>Colour</h2>
-          <div class="tabs" id="mode">
-            <button type="button" class="body-sm sq" data-value="original">Original</button>
-            <button type="button" class="body-sm sq" data-value="duo">Duotone</button>
-            <button type="button" class="body-sm sq" data-value="tri">Tritone</button>
+          <div class="tab-bar tab-bar-pill" id="mode" role="tablist" aria-label="Colour mode">
+            <button type="button" class="tab-item body-sm" role="tab" data-value="original">Original</button>
+            <button type="button" class="tab-item body-sm" role="tab" data-value="duo">Duotone</button>
+            <button type="button" class="tab-item body-sm" role="tab" data-value="tri">Tritone</button>
           </div>
           <div class="colours stack" id="colours">
             <div class="presets" id="presets"></div>
@@ -528,9 +515,9 @@
           <h2 class="heading body-semibold-xs" id="export-title" tabindex="-1" autofocus><svg class="icon" aria-hidden="true"><use href="/foundations-icons.svg?v=1#download"/></svg>Export</h2>
           <div class="field row">
             <span>Format</span>
-            <div class="tabs" id="format">
-              <button type="button" class="body-sm sq" data-value="jpg">JPG</button>
-              <button type="button" class="body-sm sq" data-value="png">PNG</button>
+            <div class="tab-bar tab-bar-pill" id="format" role="tablist" aria-label="Format">
+              <button type="button" class="tab-item body-sm" role="tab" data-value="jpg">JPG</button>
+              <button type="button" class="tab-item body-sm" role="tab" data-value="png">PNG</button>
             </div>
           </div>
           <div class="field" id="quality-field">

@@ -169,6 +169,7 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
   --font-family-melange: "KMR Melange Grotesk";
+  --font-family-inter: "Inter Foundations";
 
   /* scale */
   --radius-none: var(--scale-base-0);
@@ -340,6 +341,15 @@
   --icon-button-secondary: var(--brand-colour-neutral-90);
   --icon-button-tertiary: var(--brand-colour-neutral-90);
   --icon-button-disabled: var(--brand-colour-neutral-50);
+}
+
+/* typography: Melange is the default. Pick Inter on <html>, e.g. <html data-typography="inter">.
+   Inter Foundations is Inter with its salt and ss08 removed, so the text styles' Melange
+   features don't change it. Its font files are in this folder's fonts/inter-foundations. */
+[data-typography="inter"] {
+  --font-family-heading: var(--font-family-inter);
+  --font-family-body: var(--font-family-inter);
+  --font-family-body-strong: var(--font-family-inter);
 }
 
 /* colour: dark, following the device */

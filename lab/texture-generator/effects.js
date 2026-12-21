@@ -426,7 +426,8 @@
     SLIDERS.forEach(function (k) { $(k).value = s[k]; readout(k); fill($(k)); });
     ["dark", "mid", "light"].forEach(function (k) { $("c-" + k).value = s[k]; $("c-" + k + "-hex").value = s[k].toUpperCase(); fitText($("c-" + k + "-hex")); });
     ["mode", "format"].forEach(function (id) {
-      $(id).querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.value === s[id]); });
+      // the selected tab is the one Tab lands on; the arrow keys move between them
+      $(id).querySelectorAll("button").forEach(function (b) { var on = b.dataset.value === s[id]; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
     });
     $("mid-row").hidden = s.mode !== "tri";
     var set = s.mode === "tri" ? PRESETS : DUO_PRESETS;
@@ -490,6 +491,20 @@
     ["mode", "format"].forEach(function (id) {
       $(id).querySelectorAll("button").forEach(function (b) {
         b.addEventListener("click", function () { s[id] = b.dataset.value; syncControls(); if (id !== "format") update(); });
+      });
+      // tab bar keys: Left/Right (wrapping), Home and End pick a tab and move focus to it
+      $(id).addEventListener("keydown", function (e) {
+        var tabs = Array.prototype.slice.call($(id).querySelectorAll("button"));
+        var i = tabs.indexOf(document.activeElement), next = -1;
+        if (i < 0) return;
+        if (e.key === "ArrowRight") next = (i + 1) % tabs.length;
+        else if (e.key === "ArrowLeft") next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next < 0) return;
+        e.preventDefault();
+        tabs[next].click();
+        tabs[next].focus();
       });
     });
     ["dark", "mid", "light"].forEach(function (k) {

@@ -1,12 +1,13 @@
 /* Foundations components: corner smoothing.
-   Gives .button, .tag and .tooltip Figma's 100% corner smoothing: the button's fill and focus
-   ring, the tag's fill, the tooltip's fill and edge.
+   Gives .button, .tag, .tooltip and the tab bar Figma's 100% corner smoothing: the button's fill
+   and focus ring, the tag's fill, the tooltip's fill and edge, the pill track, the selected
+   tab's fill and edge, and every tab's focus ring.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
    Without it, they keep plain rounded corners.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
-  const SELECTOR = ".button, .tag, .tooltip";
+  const SELECTOR = ".button, .tag, .tooltip, .tab-bar-pill, .tab-item";
   const rad = (deg) => (deg * Math.PI) / 180;
   const n = (v) => v.toFixed(4);
 
@@ -61,7 +62,8 @@
 
   // Hands the element its smoothed outline (--smooth-shape), the same shape inset by
   // --stroke-sm (--smooth-inner, a tooltip's fill inside its edge) and a focus ring
-  // (--smooth-ring), --stroke-md wide and --stroke-md outside the element, as in Figma.
+  // (--smooth-ring), --stroke-md wide and --stroke-md outside the element, as in Figma, and a
+  // --stroke-sm edge just inside the outline (--smooth-edge, Tertiary button's stroke).
   function smooth(el) {
     const w = el.offsetWidth;
     const h = el.offsetHeight;
@@ -75,6 +77,7 @@
     el.style.setProperty("--smooth-shape", `path('${shape(w, h, r)}')`);
     el.style.setProperty("--smooth-inner", `path('${shape(w - 2 * t, h - 2 * t, Math.max(r - t, 0), t, t)}')`);
     el.style.setProperty("--smooth-ring", `path(evenodd, '${outer} ${inner}')`);
+    el.style.setProperty("--smooth-edge", `path(evenodd, '${shape(w, h, r)} ${shape(w - 2 * t, h - 2 * t, Math.max(r - t, 0), t, t)}')`);
     el.setAttribute("data-smooth-ready", "");
   }
 
