@@ -4,6 +4,8 @@
    tab's fill and edge, and every tab's focus ring.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
    Without it, they keep plain rounded corners.
+   It also gives each .tab-bar one shared indicator (the Pill chip or the Underline line) that
+   slides to the newly selected tab; without it the selected tab draws its own and nothing moves.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
@@ -81,11 +83,117 @@
     el.setAttribute("data-smooth-ready", "");
   }
 
+  // Tab bar indicator: one per bar, placed on the tab with aria-selected="true". When the
+  // selection changes it slides and resizes there in 200ms, ease-out, redrawing its smoothed
+  // outline every frame. It jumps instead when the bar first appears or has no placement yet,
+  // and for reduced motion.
+  const SLIDE_MS = 200;   // raw ok: Foundations has no motion tokens
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);   // the CSS cubic-bezier(0.33, 1, 0.68, 1)
+  const stillMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const bars = new WeakMap();
+
+  function indicatorFor(bar) {
+    let st = bars.get(bar);
+    if (!st || !st.el.isConnected || st.el.parentNode !== bar) {
+      const el = document.createElement("span");
+      el.className = "tab-indicator";
+      el.setAttribute("aria-hidden", "true");
+      bar.appendChild(el);
+      st = { el, x: 0, w: 0, placed: false, tab: null, frame: 0 };
+      bars.set(bar, st);
+      bar.setAttribute("data-tab-indicator", "");
+    }
+    return st;
+  }
+
+  function drawIndicator(st, x, w) {
+    st.x = x;
+    st.w = w;
+    st.el.style.transform = `translateX(${n(x)}px)`;
+    st.el.style.inlineSize = `${n(w)}px`;
+    if (!st.pill) return;
+    const { h, r, t } = st;
+    st.el.style.setProperty("--smooth-shape", `path('${shape(w, h, r)}')`);
+    st.el.style.setProperty("--smooth-inner", `path('${shape(w - 2 * t, h - 2 * t, Math.max(r - t, 0), t, t)}')`);
+  }
+
+  function placeIndicator(bar, slide) {
+    const st = indicatorFor(bar);
+    const tab = bar.querySelector(':scope > .tab-item[aria-selected="true"]');
+    // The page set the same selection again: leave any slide running.
+    if (slide && st.placed && st.tab === tab) return;
+    cancelAnimationFrame(st.frame);
+    if (!tab || !bar.offsetWidth || !tab.offsetWidth) {
+      st.el.style.visibility = "hidden";
+      st.placed = false;
+      st.tab = null;
+      return;
+    }
+    // Measured from the layout boxes, undoing any scale on the bar (a dialog opening).
+    const barBox = bar.getBoundingClientRect();
+    const tabBox = tab.getBoundingClientRect();
+    const scale = barBox.width / parseFloat(getComputedStyle(bar).width) || 1;
+    const x = (tabBox.left - barBox.left) / scale;
+    const w = tabBox.width / scale;
+    st.pill = bar.classList.contains("tab-bar-pill");
+    if (st.pill) {
+      st.h = tabBox.height / scale;
+      st.r = parseFloat(getComputedStyle(tab).borderTopLeftRadius) || 0;
+      st.t = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stroke-sm")) || 0;
+      st.el.style.insetBlockStart = `${n((tabBox.top - barBox.top) / scale)}px`;
+      st.el.style.blockSize = `${n(st.h)}px`;
+    }
+    st.el.style.visibility = "";
+    const moving = slide && st.placed && st.tab !== tab && !stillMotion.matches &&
+      (Math.abs(st.x - x) > 0.5 || Math.abs(st.w - w) > 0.5);
+    // Once the first selection is drawn, later ones fade the tab text (data-tab-ready).
+    if (!st.placed) requestAnimationFrame(() => st.placed && bar.setAttribute("data-tab-ready", ""));
+    st.placed = true;
+    st.tab = tab;
+    if (!moving) {
+      drawIndicator(st, x, w);
+      return;
+    }
+    const fromX = st.x;
+    const fromW = st.w;
+    const begin = performance.now();
+    const step = (now) => {
+      const p = Math.min((now - begin) / SLIDE_MS, 1);
+      const e = easeOut(p);
+      drawIndicator(st, fromX + (x - fromX) * e, fromW + (w - fromW) * e);
+      if (p < 1) st.frame = requestAnimationFrame(step);
+    };
+    drawIndicator(st, fromX, fromW);
+    st.frame = requestAnimationFrame(step);
+  }
+
   function start() {
     const seen = new WeakSet();
     const resize = new ResizeObserver((entries) => entries.forEach((e) => smooth(e.target)));
+    // A bar or tab changing size (fonts loading, the 820px step, a dialog opening) re-places
+    // the indicator without sliding.
+    const barResize = new ResizeObserver((entries) => {
+      const touched = new Set();
+      entries.forEach((e) => {
+        const bar = e.target.closest(".tab-bar");
+        if (bar) touched.add(bar);
+      });
+      touched.forEach((bar) => placeIndicator(bar, false));
+    });
+    const seenBars = new WeakSet();
+    const addBars = (node) => {
+      const found = node.matches(".tab-bar") ? [node] : [...node.querySelectorAll(".tab-bar")];
+      for (const bar of found) {
+        if (seenBars.has(bar)) continue;
+        seenBars.add(bar);
+        barResize.observe(bar);
+        bar.querySelectorAll(":scope > .tab-item").forEach((tab) => barResize.observe(tab));
+        placeIndicator(bar, false);
+      }
+    };
     const add = (node) => {
       if (!node.querySelectorAll) return;
+      addBars(node);
       const found = node.matches(SELECTOR) ? [node] : [];
       found.push(...node.querySelectorAll(SELECTOR));
       for (const el of found) {
@@ -95,12 +203,22 @@
       }
     };
     add(document.body);
-    new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach(add)))
-      .observe(document.body, { childList: true, subtree: true });
+    new MutationObserver((list) => {
+      const changed = new Set();
+      list.forEach((m) => {
+        if (m.type === "childList") m.addedNodes.forEach(add);
+        else if (m.target.matches?.(".tab-bar > .tab-item")) changed.add(m.target.parentNode);
+      });
+      // A new selection slides the indicator.
+      changed.forEach((bar) => placeIndicator(bar, true));
+    }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
     // The 820px step changes the radius without always changing the size.
-    matchMedia("(max-width: 820px)").addEventListener("change", () =>
-      document.querySelectorAll(SELECTOR).forEach(smooth));
-    document.fonts?.ready.then(() => document.querySelectorAll(SELECTOR).forEach(smooth));
+    const redraw = () => {
+      document.querySelectorAll(SELECTOR).forEach(smooth);
+      document.querySelectorAll(".tab-bar").forEach((bar) => placeIndicator(bar, false));
+    };
+    matchMedia("(max-width: 820px)").addEventListener("change", redraw);
+    document.fonts?.ready.then(redraw);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
