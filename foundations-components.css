@@ -208,23 +208,36 @@
   }
 }
 
-/* Tag: <span class="tag body-xs">Label</span>
+/* Tag: <span class="tag body-semibold-xs">Label</span>
    A word or two that groups content, such as photo tags on a gallery tile. It can't be clicked,
-   so it has no states. The text style is always body-xs. 24 tall on desktop, with radius/xs
-   corners and no corner smoothing, as in Figma. */
+   so it has no states. The text style is always body-semibold-xs. 32 tall on desktop, space/100
+   top and bottom, space/200 at the sides, radius/sm corners. Corners: foundations-components.js smooths them 100%, as in Figma.
+   Without it they stay plain rounded. */
 .tag {
+  position: relative;
+  isolation: isolate;
   display: inline-block;
-  padding: var(--space-50) var(--space-100);
-  border-radius: var(--radius-xs);
+  padding: var(--space-100) var(--space-200);
+  border-radius: var(--radius-sm);
   background: var(--surface-tag);
   color: var(--text-tag);
   white-space: nowrap;
+}
+.tag[data-smooth-ready] { background: none; }
+.tag[data-smooth-ready]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--surface-tag);
+  clip-path: var(--smooth-shape);
+  pointer-events: none;
 }
 
 /* Tooltip: <span class="tooltip body-semibold-xs" role="tooltip" id="…">Label</span>
    Names an icon-only control on hover or focus; point to it from the control with
    aria-describedby (or use it as the control's aria-label text). The text style is always
-   body-semibold-xs. 24 tall, radius/xs corners, a stroke/sm edge in border/tooltip, lighter than the fill,
+   body-semibold-xs. 32 tall, space/100 top and bottom, space/200 at the sides, radius/sm corners, a stroke/sm edge in border/tooltip, lighter than the fill,
    and shadow/sm. The class draws it only: the page shows, hides and places it (after a short
    hover delay, at once on focus, gone on leave, blur or Esc, space/300 from its control).
    Corners: foundations-components.js smooths the fill and edge 100%, as in Figma. Without it
@@ -233,8 +246,8 @@
   position: relative;
   isolation: isolate;
   display: inline-block;
-  padding: var(--space-50) var(--space-100);
-  border-radius: var(--radius-xs);
+  padding: var(--space-100) var(--space-200);
+  border-radius: var(--radius-sm);
   background: var(--surface-tooltip);
   box-shadow: inset 0 0 0 var(--stroke-sm) var(--border-tooltip), var(--shadow-sm);
   color: var(--text-tooltip);
