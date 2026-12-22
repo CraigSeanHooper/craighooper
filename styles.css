@@ -102,7 +102,7 @@ h1, p { margin: 0; }
 }
 .stack-next:focus-visible { outline: var(--stroke-md) solid var(--border-focus); outline-offset: var(--space-50); }
 @media (prefers-reduced-motion: no-preference) {
-  .card { transition: translate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), rotate 0.45s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .card { transition: translate 0.5s cubic-bezier(0.16, 1, 0.3, 1), rotate 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
   .card.moving { transition: none; }
 }
 

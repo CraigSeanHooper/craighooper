@@ -30,13 +30,14 @@
     const size = front.offsetWidth;
     const out = { translate: `calc(${x} + ${0.6 * size}px) calc(${y} - ${0.04 * size}px)`, rotate: "6deg" };
     // timing per stretch (not for the whole run), so the drop behind happens exactly at the far point
-    const outEase = "cubic-bezier(0.2, 0.7, 0.3, 1)", backEase = "cubic-bezier(0.45, 0, 0.2, 1)";
+    // quick away, then a long soft landing
+    const outEase = "cubic-bezier(0.2, 0.7, 0.3, 1)", backEase = "cubic-bezier(0.3, 0.2, 0, 1)";
     running = front.animate([
       { ...start, zIndex: 4, easing: outEase },   // stays above the new front photo on the way out
-      { ...out, zIndex: 4, offset: 0.4 },
-      { ...out, zIndex: 0, offset: 0.41, easing: backEase },  // then drops behind the others
+      { ...out, zIndex: 4, offset: 0.3 },
+      { ...out, zIndex: 0, offset: 0.31, easing: backEase },  // then drops behind the others
       { ...end, zIndex: 0 },
-    ], { duration: 800 });
+    ], { duration: 640 });
     running.onfinish = running.oncancel = () => { front.classList.remove("moving"); running = null; };
   }
 
