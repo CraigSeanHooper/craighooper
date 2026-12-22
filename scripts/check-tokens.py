@@ -119,7 +119,7 @@ for rel, html in pages.items():
 if len(sys.argv) > 1:
     source = Path(sys.argv[1])
     if source.read_bytes() != (ROOT / "foundations-tokens.css").read_bytes():
-        report("foundations-tokens.css", 1, f"differs from {source}: copy it over and raise its ?v=")
+        report("foundations-tokens.css", 1, f"differs from {source}: copy it over")
 
 if problems:
     print("\n".join(problems))

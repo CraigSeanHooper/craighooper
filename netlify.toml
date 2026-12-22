@@ -1,8 +1,9 @@
 # Each deploy fills in the Pages CMS text (scripts/bake-site-text.py), builds the photo
 # gallery (its photo list and page text), then writes the publish time into the homepage's
-# "Last updated" line (scripts/stamp-publish-date.py). The site is still plain files:
-# these steps are the whole build. If any fails, the deploy stops and the last
-# good version stays live.
+# "Last updated" line (scripts/stamp-publish-date.py), then gives every file a version from
+# its contents so browsers can keep it (scripts/version-files.py, always last). The site is
+# still plain files: these steps are the whole build. If any fails, the deploy stops and
+# the last good version stays live.
 [build]
   publish = "."
-  command = "python3 scripts/bake-site-text.py && python3 scripts/build-photo-gallery.py && python3 scripts/stamp-publish-date.py"
+  command = "python3 scripts/bake-site-text.py && python3 scripts/build-photo-gallery.py && python3 scripts/stamp-publish-date.py && python3 scripts/version-files.py"
