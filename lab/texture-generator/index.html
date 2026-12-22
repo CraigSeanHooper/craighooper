@@ -44,7 +44,6 @@
       --swatch: var(--scale-base-24);
       --chip: var(--scale-base-32);
       --label-column: var(--scale-base-80);   /* as wide as "Highlights", so the hex boxes line up */
-      --slider-bar: var(--space-200);    /* 12 tall on desktop (Figma Size=Large); 16 on phones */
       --dialog-width: 379px;
 
       /* mobile (below 1024): bottom bar and sheets, designed at 390 */
@@ -193,33 +192,10 @@
     .heading .icon { inline-size: var(--icon-md); block-size: var(--icon-md); }
 
     .field + .field { margin-top: var(--space-300); }
-    .field-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-100); }
     .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); }
     .stack > * + * { margin-top: var(--space-300); }
 
-    /* slider: a 16px grey bar filled to the value in near-black; the value reads out above it.
-       Sliders running from -100 to 100 fill out from the centre (0). The real range input
-       sits on top, invisible, for the mouse and keyboard; touch is handled by effects.js. */
-    .bar {
-      position: relative; display: block; height: var(--slider-bar);
-      border-radius: var(--radius-full); background: var(--surface-slider-track);
-    }
-    .bar-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: var(--radius-full); background: var(--surface-slider-fill); }
-    .bar input[type="range"] {
-      -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
-      margin: 0; opacity: 0; cursor: pointer;
-    }
-    .bar input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: var(--slider-bar); }
-    .bar input[type="range"]::-moz-range-thumb { width: 1px; height: var(--slider-bar); border: 0; }
-    .bar:has(input:focus-visible) { outline: var(--stroke-md) solid var(--border-focus); }
-    .bar input[type="range"]:disabled { cursor: default; }
-    .readout { font-variant-numeric: tabular-nums; }
-    /* touch: a tap or an up-down swipe leaves the slider alone (the sheet scrolls);
-       only a sideways drag moves it, from where it already is (effects.js) */
-    @media (pointer: coarse) {
-      .field:has(.bar) { touch-action: pan-y; }
-      .bar input[type="range"] { pointer-events: none; }
-    }
+    /* Sliders: the Foundations slider (.slider, foundations-components.css and .js). */
 
     /* colour presets: 8px squircle squares split into the preset's colours */
     .presets { display: flex; justify-content: space-between; }
@@ -263,7 +239,6 @@
     input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 0; }
     input[type="color"]::-moz-color-swatch { border: 0; border-radius: 0; }
     .colours[data-off="true"] { opacity: 0.4; pointer-events: none; }
-    #quality-field[data-off="true"] { opacity: 0.4; pointer-events: none; }   /* PNG has no quality setting */
 
     /* ---------- stage ---------- */
     .stage {
@@ -313,7 +288,6 @@
 
     /* ---------- mobile, below 1024: bottom bar, sheets, avatar over the photo ---------- */
     @media (max-width: 1023px) {
-      :root { --slider-bar: var(--space-300); }   /* slider bars: 16 tall on phones (Figma Size=Small) */
       .app { display: block; }
       /* the page itself never scrolls or bounces: everything is fixed in place */
       html, body { overflow: hidden; overscroll-behavior: none; }
@@ -444,54 +418,54 @@
                 <span class="input sq"><input type="color" id="c-light" aria-label="Highlight colour" /><input type="text" class="mono" id="c-light-hex" maxlength="7" aria-label="Highlight colour hex" /></span>
               </label>
             </div>
-            <div class="field">
-              <div class="field-head"><label for="amount">Strength</label><output class="readout" id="amount-value" for="amount"></output></div>
-              <span class="bar"><span class="bar-fill"></span><input type="range" id="amount" min="0" max="100" /></span>
+            <div class="field slider">
+              <div class="slider-head body-sm"><label class="slider-label" for="amount">Strength</label><span class="slider-value" data-unit="%"></span></div>
+              <div class="slider-bar"><input type="range" id="amount" min="0" max="100" /></div>
             </div>
           </div>
         </section>
 
         <section class="section" id="sec-adjust">
           <h2 class="heading body-semibold-xs"><svg class="icon" aria-hidden="true"><use href="/foundations-icons.svg?v=1#sliders"/></svg>Adjust</h2>
-          <div class="field">
-            <div class="field-head"><label for="brightness">Brightness</label><output class="readout" id="brightness-value" for="brightness"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="brightness" min="-100" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="brightness">Brightness</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="brightness" min="-100" max="100" /></div>
           </div>
-          <div class="field">
-            <div class="field-head"><label for="contrast">Contrast</label><output class="readout" id="contrast-value" for="contrast"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="contrast" min="-100" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="contrast">Contrast</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="contrast" min="-100" max="100" /></div>
           </div>
-          <div class="field">
-            <div class="field-head"><label for="midtones">Midtones</label><output class="readout" id="midtones-value" for="midtones"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="midtones" min="-100" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="midtones">Midtones</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="midtones" min="-100" max="100" /></div>
           </div>
         </section>
 
         <section class="section" id="sec-effects">
           <h2 class="heading body-semibold-xs"><svg class="icon" aria-hidden="true"><use href="/foundations-icons.svg?v=1#paintbrush"/></svg>Effects</h2>
-          <div class="field">
-            <div class="field-head"><label for="misregister">Misregistration</label><output class="readout" id="misregister-value" for="misregister"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="misregister" min="0" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="misregister">Misregistration</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="misregister" min="0" max="100" /></div>
           </div>
-          <div class="field">
-            <div class="field-head"><label for="vignette">Vignette</label><output class="readout" id="vignette-value" for="vignette"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="vignette" min="0" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="vignette">Vignette</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="vignette" min="0" max="100" /></div>
           </div>
         </section>
 
         <section class="section" id="sec-texture">
           <h2 class="heading body-semibold-xs"><svg class="icon" aria-hidden="true"><use href="/foundations-icons.svg?v=1#photo-film"/></svg>Texture</h2>
-          <div class="field">
-            <div class="field-head"><label for="grain">Grain</label><output class="readout" id="grain-value" for="grain"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="grain" min="0" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="grain">Grain</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="grain" min="0" max="100" /></div>
           </div>
-          <div class="field">
-            <div class="field-head"><label for="grainSize">Grain size</label><output class="readout" id="grainSize-value" for="grainSize"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="grainSize" min="1" max="6" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="grainSize">Grain size</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="grainSize" min="1" max="6" /></div>
           </div>
-          <div class="field">
-            <div class="field-head"><label for="speckle">Speckle</label><output class="readout" id="speckle-value" for="speckle"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="speckle" min="0" max="100" /></span>
+          <div class="field slider">
+            <div class="slider-head body-sm"><label class="slider-label" for="speckle">Speckle</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="speckle" min="0" max="100" /></div>
           </div>
         </section>
       </div>
@@ -520,9 +494,9 @@
               <button type="button" class="tab-item body-sm" role="tab" data-value="png">PNG</button>
             </div>
           </div>
-          <div class="field" id="quality-field">
-            <div class="field-head"><label for="quality">JPG quality</label><output class="readout" id="quality-value" for="quality"></output></div>
-            <span class="bar"><span class="bar-fill"></span><input type="range" id="quality" min="40" max="100" /></span>
+          <div class="field slider" id="quality-field">
+            <div class="slider-head body-sm"><label class="slider-label" for="quality">JPG quality</label><span class="slider-value"></span></div>
+            <div class="slider-bar"><input type="range" id="quality" min="40" max="100" /></div>
           </div>
           <button type="button" class="button button-primary body-sm" id="export-download">Download</button>
         </div>

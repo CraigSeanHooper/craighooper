@@ -1,4 +1,4 @@
-/* Foundations components: corner smoothing.
+/* Foundations components: corner smoothing, the tab bar's slide and the slider.
    Gives .button, .tag, .tooltip and the tab bar Figma's 100% corner smoothing: the button's fill
    and focus ring, the tag's fill, the tooltip's fill and edge, the pill track, the selected
    tab's fill and edge, and every tab's focus ring.
@@ -6,6 +6,8 @@
    Without it, they keep plain rounded corners.
    It also gives each .tab-bar one shared indicator (the Pill chip or the Underline line) that
    slides to the newly selected tab; without it the selected tab draws its own and nothing moves.
+   It draws each .slider's fill, keeps its value text in step and handles touch drags; without
+   it the browser's own slider shows.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
@@ -167,6 +169,69 @@
     st.frame = requestAnimationFrame(step);
   }
 
+  // Slider: the fill runs from the start of the range, or from zero when the range has a minus
+  // side, to the value. The value text follows, with its data-unit.
+  function drawSlider(input) {
+    const bar = input.parentNode;
+    const min = parseFloat(input.min || 0);
+    const max = parseFloat(input.max || 100);
+    const at = (v) => (max > min ? ((v - min) / (max - min)) * 100 : 0);
+    const value = at(input.valueAsNumber);
+    const zero = at(Math.min(Math.max(0, min), max));
+    bar.style.setProperty("--slider-from", `${n(Math.min(value, zero))}%`);
+    bar.style.setProperty("--slider-to", `${n(Math.max(value, zero))}%`);
+    const text = bar.closest(".slider")?.querySelector(".slider-value");
+    if (text) {
+      const unit = text.dataset.unit || "";
+      text.textContent = input.value + unit;
+      if (unit) input.setAttribute("aria-valuetext", input.value + unit);
+    }
+    bar.setAttribute("data-slider-ready", "");
+  }
+
+  // Touch: nothing moves until the finger goes sideways, so a tap or an up-down swipe scrolls
+  // the page without changing a value. Then the value follows the finger from where it was.
+  const SLOP = 4;   // raw ok: how far a finger wobbles, not a design value
+  const coarse = matchMedia("(pointer: coarse)");
+  function addSlider(input) {
+    drawSlider(input);
+    input.addEventListener("input", () => drawSlider(input));
+    input.addEventListener("change", () => drawSlider(input));
+    const field = input.closest(".slider");
+    if (!field) return;
+    let drag = null;
+    const send = (type) => input.dispatchEvent(new Event(type, { bubbles: true }));
+    field.addEventListener("pointerdown", (e) => {
+      if (!coarse.matches || !e.isPrimary || e.button || input.disabled) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: input.valueAsNumber, start: input.value, on: false };
+    });
+    field.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dx = e.clientX - drag.x;
+      const dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
+        if (Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
+        drag.on = true;
+        field.setPointerCapture(e.pointerId);
+      }
+      const range = parseFloat(input.max || 100) - parseFloat(input.min || 0);
+      const way = getComputedStyle(field).direction === "rtl" ? -1 : 1;
+      const before = input.value;
+      // The browser keeps it inside min and max, and on a step.
+      input.value = drag.from + ((way * dx) / input.parentNode.getBoundingClientRect().width) * range;
+      if (input.value !== before) send("input");
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const changed = drag.on && input.value !== drag.start;
+      drag = null;
+      if (changed) send("change");
+    };
+    field.addEventListener("pointerup", end);
+    field.addEventListener("pointercancel", end);
+  }
+
   function start() {
     const seen = new WeakSet();
     const resize = new ResizeObserver((entries) => entries.forEach((e) => smooth(e.target)));
@@ -191,9 +256,16 @@
         placeIndicator(bar, false);
       }
     };
+    const SLIDER = '.slider-bar > input[type="range"]';
+    const seenSliders = new WeakSet();
     const add = (node) => {
       if (!node.querySelectorAll) return;
       addBars(node);
+      for (const input of [node, ...node.querySelectorAll(SLIDER)]) {
+        if (!input.matches(SLIDER) || seenSliders.has(input)) continue;
+        seenSliders.add(input);
+        addSlider(input);
+      }
       const found = node.matches(SELECTOR) ? [node] : [];
       found.push(...node.querySelectorAll(SELECTOR));
       for (const el of found) {
@@ -212,6 +284,10 @@
       // A new selection slides the indicator.
       changed.forEach((bar) => placeIndicator(bar, true));
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    // A form put back to its starting values.
+    document.addEventListener("reset", (e) => setTimeout(() => {
+      e.target.querySelectorAll(SLIDER).forEach(drawSlider);
+    }));
     // The 820px step changes the radius without always changing the size.
     const redraw = () => {
       document.querySelectorAll(SELECTOR).forEach(smooth);

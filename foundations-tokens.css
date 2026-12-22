@@ -321,6 +321,7 @@
   --surface-tooltip: var(--brand-colour-neutral-90);
   --surface-slider-track: var(--brand-colour-neutral-10);
   --surface-slider-fill: var(--brand-colour-neutral-90);
+  --surface-slider-fill-disabled: var(--brand-colour-neutral-30);
   --surface-button-disabled: var(--brand-colour-neutral-20);
   --surface-button-tertiary-hover: var(--brand-colour-neutral-5);
   --surface-tag: var(--brand-colour-neutral-5);
@@ -382,6 +383,7 @@
     --surface-tooltip: var(--brand-colour-neutral-80);
     --surface-slider-track: var(--brand-colour-neutral-70);
     --surface-slider-fill: var(--brand-colour-neutral-10);
+    --surface-slider-fill-disabled: var(--brand-colour-neutral-50);
     --surface-button-disabled: var(--brand-colour-neutral-80);
     --surface-button-tertiary-hover: var(--brand-colour-neutral-80);
     --surface-tag: var(--brand-colour-neutral-95);

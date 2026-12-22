@@ -534,3 +534,131 @@
     gap: var(--space-300);
   }
 }
+
+/* Slider: <div class="slider">
+             <div class="slider-head body-sm">
+               <label class="slider-label" for="strength">Strength</label>
+               <span class="slider-value" data-unit="%">60%</span>
+             </div>
+             <div class="slider-bar"><input type="range" id="strength" min="0" max="100" value="60"></div>
+           </div>
+   Picks a value by feel within a range. The text style is always body-sm, which steps down at
+   820px; the bar steps from space/200 to space/300 tall with it. A range with a minus side
+   (min below 0) fills out from zero instead of from the left. Disabled: the input's own
+   disabled attribute. Focus: the same ring as Button, on the bar.
+   foundations-components.js draws the fill, keeps the value text in step (adding data-unit, if
+   there is one) and handles touch: a sideways drag anywhere on the slider moves it from where it
+   is, while a tap or an up-down swipe leaves it alone. After setting the input's value from
+   code, send it a "change" event so the fill follows. Without the script, the browser's own
+   slider shows instead. */
+.slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-100);
+  margin-block-end: var(--space-100);
+  color: var(--text-secondary);
+}
+.slider-label {
+  flex: 1;
+  min-inline-size: 0;
+}
+.slider-value {
+  direction: ltr; /* keeps a minus sign in front of its number in right-to-left languages */
+  font-variant-numeric: tabular-nums;
+}
+.slider-bar {
+  position: relative;
+  block-size: var(--space-200);
+  border-radius: var(--radius-full);
+}
+.slider-bar > input {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  margin: 0;
+  accent-color: var(--surface-slider-fill);
+  cursor: pointer;
+}
+.slider-bar[data-slider-ready] {
+  background: var(--surface-slider-track);
+}
+/* The fill: the bar's own rounded shape, cut to run from --slider-from to --slider-to. */
+.slider-bar[data-slider-ready]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface-slider-fill);
+  clip-path: inset(0 calc(100% - var(--slider-to)) 0 var(--slider-from) round var(--radius-full));
+}
+.slider-bar[data-slider-ready]:dir(rtl)::before {
+  transform: scaleX(-1);
+}
+/* The real input sits on top, invisible, for the mouse, keyboard and screen readers. It reaches
+   past the bar so there's at least 24px to click. */
+.slider-bar[data-slider-ready] > input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  inset-block: calc(-1 * var(--space-100));
+  inset-inline: 0;
+  block-size: auto;
+  opacity: 0;
+}
+/* A 1px handle, so the fill ends right under the pointer. */
+.slider-bar[data-slider-ready] > input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  inline-size: 1px; /* raw ok: invisible */
+  block-size: var(--space-300);
+}
+.slider-bar[data-slider-ready] > input::-moz-range-thumb {
+  inline-size: 1px; /* raw ok: invisible */
+  block-size: var(--space-300);
+  border: 0;
+}
+.slider-bar[data-slider-ready]:has(> input:focus-visible) {
+  outline: var(--stroke-md) solid var(--border-focus);
+  outline-offset: var(--stroke-md);
+}
+/* Touch: the whole slider takes the finger, not the input. */
+@media (pointer: coarse) {
+  .slider:has(> .slider-bar[data-slider-ready]) {
+    touch-action: pan-y;
+  }
+  .slider-bar[data-slider-ready] > input {
+    pointer-events: none;
+  }
+}
+/* High-contrast (forced colours) mode drops backgrounds, which would hide the bar. */
+@media (forced-colors: active) {
+  .slider-bar[data-slider-ready] {
+    border: var(--stroke-sm) solid CanvasText;
+  }
+  .slider-bar[data-slider-ready]::before {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+  .slider-bar[data-slider-ready]:has(> input:disabled)::before {
+    background: GrayText;
+  }
+}
+
+/* Disabled: last, so it wins. */
+.slider:has(input:disabled) > .slider-head {
+  color: var(--text-button-label-disabled);
+}
+@media not (forced-colors: active) {
+  .slider-bar[data-slider-ready]:has(> input:disabled)::before {
+    background: var(--surface-slider-fill-disabled);
+  }
+}
+.slider-bar > input:disabled {
+  cursor: not-allowed;
+}
+
+/* Phones: Small (body-sm already steps down to its /sm size). */
+@media (max-width: 820px) {
+  .slider-bar {
+    block-size: var(--space-300);
+  }
+}

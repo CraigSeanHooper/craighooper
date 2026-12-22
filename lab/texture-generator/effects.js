@@ -55,6 +55,7 @@
   var previewBase = null; // source scaled to preview size
   var draftBase = null;   // smaller copy, used only while a slider is being dragged
   var sliding = false;    // a finger or the mouse is dragging a slider
+  var touching = false;   // a finger is down on a slider
   var showOriginal = false;
 
   // ---------- helpers ----------
@@ -407,23 +408,8 @@
     el.style.width = widthCache[key] + "px";
   }
 
-  // fills the bar up to the value; sliders that run below 0 fill out from 0 in the middle
-  function fill(el) {
-    var min = +el.min, max = +el.max, t = (el.value - min) / (max - min) * 100;
-    var from = 0, len = t;
-    if (min < 0) { var zero = -min / (max - min) * 100; from = Math.min(t, zero); len = Math.abs(t - zero); }
-    var f = el.previousElementSibling;
-    f.style.left = from + "%"; f.style.width = len + "%";
-  }
-  // the value shown above a slider: Strength reads as a percentage
-  function readout(k) {
-    var text = s[k] + (k === "amount" ? "%" : "");
-    $(k + "-value").textContent = text;
-    if (k === "amount") $(k).setAttribute("aria-valuetext", text);   // screen readers say "100%", as shown
-  }
-
   function syncControls() {
-    SLIDERS.forEach(function (k) { $(k).value = s[k]; readout(k); fill($(k)); });
+    SLIDERS.forEach(function (k) { $(k).value = s[k]; $(k).dispatchEvent(new Event("change")); });   // "change" tells the Foundations slider to redraw
     ["dark", "mid", "light"].forEach(function (k) { $("c-" + k).value = s[k]; $("c-" + k + "-hex").value = s[k].toUpperCase(); fitText($("c-" + k + "-hex")); });
     ["mode", "format"].forEach(function (id) {
       // the selected tab is the one Tab lands on; the arrow keys move between them
@@ -440,14 +426,14 @@
     $("colours").dataset.off = s.mode === "original";
     var png = s.format === "png";
     $("quality").disabled = png;
-    $("quality-field").dataset.off = png;
   }
 
   function bind() {
     SLIDERS.forEach(function (k) {
-      var slider = $(k), bar = slider.parentNode;
+      var slider = $(k);
       slider.addEventListener("input", function () {
-        s[k] = +slider.value; readout(k); fill(slider);
+        s[k] = +slider.value;
+        if (touching) sliding = true;
         if (k !== "quality") update();
       });
       function set(v) {
@@ -462,31 +448,13 @@
       });
       // mouse: the photo redraws at draft size while the bar is held, full size on release
       slider.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") sliding = true; });
-      // touch: a tap or an up-down swipe does nothing, so a swipe down can close the menu
-      // without changing a setting. Once a finger moves sideways, the value follows it from
-      // where it was. The whole field (name, value and bar, 44px tall) takes the finger.
-      var field = bar.closest(".field"), drag = null, SLOP = 4;
-      field.addEventListener("pointerdown", function (e) {
-        if (e.pointerType === "mouse" || slider.disabled) return;
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, v: +slider.value, on: false };
-      });
-      field.addEventListener("pointermove", function (e) {
-        if (!drag || e.pointerId !== drag.id) return;
-        var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.on) {
-          if (Math.abs(dx) < SLOP && Math.abs(dy) < SLOP) return;
-          if (Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }   // up or down: leave it to the menu
-          drag.on = true; sliding = true; field.setPointerCapture(e.pointerId);
-        }
-        set(drag.v + dx / bar.clientWidth * (slider.max - slider.min));
-      });
-      function end() { drag = null; }
-      field.addEventListener("pointerup", end);
-      field.addEventListener("pointercancel", end);
+      // touch: foundations-components.js moves the slider (sideways drags only, so a swipe down
+      // can still close the menu); here, only note the finger so the photo redraws at draft size
+      slider.closest(".slider").addEventListener("pointerdown", function (e) { touching = e.pointerType !== "mouse"; });
     });
     // letting go of any slider: back to the full-size preview
     ["pointerup", "pointercancel"].forEach(function (t) {
-      window.addEventListener(t, function () { if (sliding) { sliding = false; update(); } });
+      window.addEventListener(t, function () { touching = false; if (sliding) { sliding = false; update(); } });
     });
     ["mode", "format"].forEach(function (id) {
       $(id).querySelectorAll("button").forEach(function (b) {
