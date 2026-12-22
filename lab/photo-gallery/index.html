@@ -75,6 +75,7 @@
   var canvas = document.getElementById("canvas");
   var plane = document.getElementById("plane");
   var photos = [];
+  var columnMargin = 0;    // the mobile column's side margin, read in start()
 
   // Netlify resizes on request, so one uploaded file serves every size.
   function src(photo, width) {
@@ -86,6 +87,18 @@
     if (photo.orientation === "landscape") return 370;
     if (photo.orientation === "square") return 320;
     return 270;
+  }
+
+  // The sizes the browser can pick from: the desktop tile at 1x and 2x, then
+  // larger ones for phones, where the photo fills the column on a sharper
+  // screen. Never wider than the photo itself.
+  function widths(photo) {
+    var tile = tileWidth(photo);
+    var list = [tile, tile * 2, 828, 1080, 1600].filter(function (w) {
+      return w < photo.width;
+    });
+    if (photo.width <= 1600) list.push(photo.width);
+    return list;
   }
 
   // How a tile's photo loads. "first" is the newest photo when the page opens,
@@ -108,8 +121,9 @@
     frame.className = "tile__image";
 
     var img = document.createElement("img");
+    img.sizes = "(max-width: 820px) calc(100vw - 2 * " + columnMargin + "px), " + displayWidth + "px";
+    img.srcset = widths(photo).map(function (w) { return src(photo, w) + " " + w + "w"; }).join(", ");
     img.src = src(photo, displayWidth);
-    img.srcset = src(photo, displayWidth) + " 1x, " + src(photo, displayWidth * 2) + " 2x";
     img.alt = photo.alt;
     if (load === "first") img.fetchPriority = "high";
     else if (load !== "now") img.loading = "lazy";
@@ -414,6 +428,7 @@
     live = {};
     shown = 0;
     if (nearEnd) nearEnd.disconnect();
+    columnMargin = token("--page-margin");
 
     if (desktop.matches && photos.length) {
       root.classList.add("is-canvas");
