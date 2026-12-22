@@ -1,6 +1,6 @@
 /* Foundations components: corner smoothing, the tab bar's slide and the slider.
-   Gives .button, .tag, .tooltip and the tab bar Figma's 100% corner smoothing: the button's fill
-   and focus ring, the tag's fill, the tooltip's fill and edge, the pill track, the selected
+   Gives .button, .tag, .tooltip, .slider-bar and the tab bar Figma's 100% corner smoothing: the
+   button's and slider's fill and focus ring, the tag's fill, the tooltip's fill and edge, the pill track, the selected
    tab's fill and edge, and every tab's focus ring.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
    Without it, they keep plain rounded corners.
@@ -11,7 +11,7 @@
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
-  const SELECTOR = ".button, .tag, .tooltip, .tab-bar-pill, .tab-item";
+  const SELECTOR = ".button, .tag, .tooltip, .tab-bar-pill, .tab-item, .slider-bar";
   const rad = (deg) => (deg * Math.PI) / 180;
   const n = (v) => v.toFixed(4);
 

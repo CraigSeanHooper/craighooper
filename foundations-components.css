@@ -543,7 +543,8 @@
              <div class="slider-bar"><input type="range" id="strength" min="0" max="100" value="60"></div>
            </div>
    Picks a value by feel within a range. The text style is always body-sm, which steps down at
-   820px; the bar steps from space/200 to space/300 tall with it. A range with a minus side
+   820px; the bar is space/500 tall at every size, with Button's smoothed radius/sm corners and a
+   fill that stops in a straight edge. A range with a minus side
    (min below 0) fills out from zero instead of from the left. Disabled: the input's own
    disabled attribute. Focus: the same ring as Button, on the bar.
    foundations-components.js draws the fill, keeps the value text in step (adding data-unit, if
@@ -568,8 +569,8 @@
 }
 .slider-bar {
   position: relative;
-  block-size: var(--space-200);
-  border-radius: var(--radius-full);
+  block-size: var(--space-500);
+  border-radius: var(--radius-sm);
 }
 .slider-bar > input {
   display: block;
@@ -579,46 +580,62 @@
   accent-color: var(--surface-slider-fill);
   cursor: pointer;
 }
-.slider-bar[data-slider-ready] {
-  background: var(--surface-slider-track);
-}
-/* The fill: the bar's own rounded shape, cut to run from --slider-from to --slider-to. */
+/* The track and the fill, drawn together so they share one smoothed outline. The fill runs from
+   --slider-from to --slider-to. */
 .slider-bar[data-slider-ready]::before {
+  --slider-fill: var(--surface-slider-fill);
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: var(--surface-slider-fill);
-  clip-path: inset(0 calc(100% - var(--slider-to)) 0 var(--slider-from) round var(--radius-full));
+  background:
+    linear-gradient(
+      to right,
+      transparent var(--slider-from),
+      var(--slider-fill) var(--slider-from) var(--slider-to),
+      transparent var(--slider-to)
+    )
+    var(--surface-slider-track);
+  clip-path: var(--smooth-shape);
 }
 .slider-bar[data-slider-ready]:dir(rtl)::before {
   transform: scaleX(-1);
 }
-/* The real input sits on top, invisible, for the mouse, keyboard and screen readers. It reaches
-   past the bar so there's at least 24px to click. */
+/* The real input sits on top, invisible, for the mouse, keyboard and screen readers. */
 .slider-bar[data-slider-ready] > input {
   -webkit-appearance: none;
   appearance: none;
   position: absolute;
-  inset-block: calc(-1 * var(--space-100));
-  inset-inline: 0;
-  block-size: auto;
+  inset: 0;
   opacity: 0;
 }
 /* A 1px handle, so the fill ends right under the pointer. */
 .slider-bar[data-slider-ready] > input::-webkit-slider-thumb {
   -webkit-appearance: none;
   inline-size: 1px; /* raw ok: invisible */
-  block-size: var(--space-300);
+  block-size: var(--space-500);
 }
 .slider-bar[data-slider-ready] > input::-moz-range-thumb {
   inline-size: 1px; /* raw ok: invisible */
-  block-size: var(--space-300);
+  block-size: var(--space-500);
   border: 0;
 }
 .slider-bar[data-slider-ready]:has(> input:focus-visible) {
   outline: var(--stroke-md) solid var(--border-focus);
   outline-offset: var(--stroke-md);
+}
+@media not (forced-colors: active) {
+  .slider-bar[data-smooth-ready]:has(> input:focus-visible) {
+    outline: none;
+  }
+  .slider-bar[data-smooth-ready]:has(> input:focus-visible)::after {
+    content: "";
+    position: absolute;
+    inset: calc(-2 * var(--stroke-md));
+    background: var(--border-focus);
+    clip-path: var(--smooth-ring);
+    pointer-events: none;
+  }
 }
 /* Touch: the whole slider takes the finger, not the input. */
 @media (pointer: coarse) {
@@ -635,11 +652,13 @@
     border: var(--stroke-sm) solid CanvasText;
   }
   .slider-bar[data-slider-ready]::before {
+    --slider-fill: Highlight;
     forced-color-adjust: none;
-    background: Highlight;
+    background-color: Canvas;
+    clip-path: none;
   }
   .slider-bar[data-slider-ready]:has(> input:disabled)::before {
-    background: GrayText;
+    --slider-fill: GrayText;
   }
 }
 
@@ -649,16 +668,9 @@
 }
 @media not (forced-colors: active) {
   .slider-bar[data-slider-ready]:has(> input:disabled)::before {
-    background: var(--surface-slider-fill-disabled);
+    --slider-fill: var(--surface-slider-fill-disabled);
   }
 }
 .slider-bar > input:disabled {
   cursor: not-allowed;
-}
-
-/* Phones: Small (body-sm already steps down to its /sm size). */
-@media (max-width: 820px) {
-  .slider-bar {
-    block-size: var(--space-300);
-  }
 }

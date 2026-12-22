@@ -26,8 +26,8 @@
   <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)">
   <link rel="preload" href="/assets/fonts/InterFoundations-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/foundations-tokens.css?v=6">
-  <link rel="stylesheet" href="/foundations-components.css?v=13">
-  <script src="/foundations-components.js?v=7" defer></script>
+  <link rel="stylesheet" href="/foundations-components.css?v=14">
+  <script src="/foundations-components.js?v=8" defer></script>
   <style>
     /* Inter (Foundations' Inter typography mode, set on <html>, as in the Lab Figma): headings SemiBold, everything else Regular */
     @font-face { font-family: "Inter Foundations"; src: url("/assets/fonts/InterFoundations-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -49,7 +49,7 @@
       /* mobile (below 1024): bottom bar and sheets, designed at 390 */
       --header-height: calc(var(--space-100) + var(--avatar-sm) + var(--space-300));         /* avatar 8 in, then 16 clear: 56 */
       --bar-height: calc(var(--space-200) * 2 + var(--rail-button) + var(--stroke-sm));      /* 65, plus the phone's safe area */
-      --sheet-height: 236px;             /* every phone menu (Craig, 9 November: 314 until the colour fields were hidden) */
+      --sheet-height: 248px;             /* every phone menu: fits three sliders without scrolling */
       --grabber-width: 36px;
       --grabber-height: var(--scale-base-4);
       --shadow-sm: drop-shadow(1px 1px 2.25px rgba(0, 0, 0, 0.05)) drop-shadow(3px 5px 5.25px rgba(0, 0, 0, 0.04)) drop-shadow(8px 12px 6.75px rgba(0, 0, 0, 0.02)) drop-shadow(14px 22px 8.25px rgba(0, 0, 0, 0.01));   /* shadow/sm: tooltips, phone menus */
