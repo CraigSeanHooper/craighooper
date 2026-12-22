@@ -543,7 +543,7 @@
              <div class="slider-bar"><input type="range" id="strength" min="0" max="100" value="60"></div>
            </div>
    Picks a value by feel within a range. The text style is always body-sm, which steps down at
-   820px; the bar is space/500 tall at every size, with Button's smoothed radius/sm corners and a
+   820px; the bar is space/300 tall at every size, with Button's smoothed radius/sm corners and a
    fill that stops in a straight edge. A range with a minus side
    (min below 0) fills out from zero instead of from the left. Disabled: the input's own
    disabled attribute. Focus: the same ring as Button, on the bar.
@@ -569,7 +569,7 @@
 }
 .slider-bar {
   position: relative;
-  block-size: var(--space-500);
+  block-size: var(--space-300);
   border-radius: var(--radius-sm);
 }
 .slider-bar > input {
@@ -601,12 +601,14 @@
 .slider-bar[data-slider-ready]:dir(rtl)::before {
   transform: scaleX(-1);
 }
-/* The real input sits on top, invisible, for the mouse, keyboard and screen readers. */
+/* The real input sits on top, invisible, for the mouse, keyboard and screen readers. It reaches
+   space/50 above and below the bar, so there's 24px to grab. */
 .slider-bar[data-slider-ready] > input {
   -webkit-appearance: none;
   appearance: none;
   position: absolute;
-  inset: 0;
+  inset: calc(-1 * var(--space-50)) 0 auto;
+  block-size: calc(100% + 2 * var(--space-50));
   opacity: 0;
 }
 /* A 1px handle, so the fill ends right under the pointer. */
