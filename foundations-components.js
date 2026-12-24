@@ -1,6 +1,6 @@
 /* Foundations components: corner smoothing, the tab bar's slide and the slider.
-   Gives .button, .tag, .tooltip, .slider-bar and the tab bar Figma's 100% corner smoothing: the
-   button's and slider's fill and focus ring, the tag's fill, the tooltip's fill and edge, the pill track, the selected
+   Gives .button, .tag, .tooltip, .slider-bar, .input-field, .textarea-field, .select-field and the tab bar Figma's 100% corner smoothing: the
+   button's and slider's fill and focus ring, the tag's fill, the tooltip's fill and edge, the input's, textarea's and select's fill, edge and focus ring, the pill track, the selected
    tab's fill and edge, and every tab's focus ring.
    Load after foundations-components.css: <script src="foundations-components.js" defer></script>
    Without it, they keep plain rounded corners.
@@ -8,10 +8,11 @@
    slides to the newly selected tab; without it the selected tab draws its own and nothing moves.
    It draws each .slider's fill, keeps its value text in step and handles touch drags; without
    it the browser's own slider shows.
+   It grows each textarea with its text in browsers without CSS field-sizing.
    The maths is Figma's squircle (as in the figma-squircle library, MIT), the same as the
    website's assets/squircle.js. */
 (() => {
-  const SELECTOR = ".button, .tag, .tooltip, .tab-bar-pill, .tab-item, .slider-bar";
+  const SELECTOR = ".button, .tag, .tooltip, .tab-bar-pill, .tab-item, .slider-bar, .input-field, .textarea-field, .select-field";
   const rad = (deg) => (deg * Math.PI) / 180;
   const n = (v) => v.toFixed(4);
 
@@ -232,9 +233,22 @@
     field.addEventListener("pointercancel", end);
   }
 
+  // Textarea: browsers without field-sizing get their height from the text here.
+  const TEXTAREA = ".textarea-field > textarea";
+  const growsItself = CSS.supports("field-sizing", "content");
+  function grow(textarea) {
+    if (growsItself) return;
+    textarea.style.blockSize = "auto";
+    textarea.style.blockSize = `${textarea.scrollHeight}px`;
+  }
+
   function start() {
     const seen = new WeakSet();
-    const resize = new ResizeObserver((entries) => entries.forEach((e) => smooth(e.target)));
+    const resize = new ResizeObserver((entries) => entries.forEach((e) => {
+      // A new width can wrap the text differently.
+      e.target.querySelectorAll(":scope > textarea").forEach(grow);
+      smooth(e.target);
+    }));
     // A bar or tab changing size (fonts loading, the 820px step, a dialog opening) re-places
     // the indicator without sliding.
     const barResize = new ResizeObserver((entries) => {
@@ -284,9 +298,13 @@
       // A new selection slides the indicator.
       changed.forEach((bar) => placeIndicator(bar, true));
     }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
+    document.addEventListener("input", (e) => {
+      if (e.target.matches?.(TEXTAREA)) grow(e.target);
+    });
     // A form put back to its starting values.
     document.addEventListener("reset", (e) => setTimeout(() => {
       e.target.querySelectorAll(SLIDER).forEach(drawSlider);
+      e.target.querySelectorAll(TEXTAREA).forEach(grow);
     }));
     // The 820px step changes the radius without always changing the size.
     const redraw = () => {

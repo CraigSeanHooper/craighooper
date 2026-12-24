@@ -99,11 +99,11 @@
        The element's clip grows to the ring's outline, and ::after paints only
        the band between that and the element's own edge (--sq-band).
        Hex boxes show it for the keyboard or typing, not for a click on the swatch. */
-    .sq:focus-visible, .input:has(:focus-visible) {
+    .sq:focus-visible, .colour-box:has(:focus-visible) {
       outline: none;
       clip-path: var(--sq-ring, inset(calc(var(--stroke-md) * -1) round calc(var(--r) + var(--stroke-md))));
     }
-    .sq:focus-visible::after, .input:has(:focus-visible)::after {
+    .sq:focus-visible::after, .colour-box:has(:focus-visible)::after {
       content: ""; position: absolute; inset: calc(var(--stroke-md) * -1); pointer-events: none;
       background: var(--border-focus);
       clip-path: var(--sq-band, none);
@@ -180,7 +180,7 @@
     /* fixed header above the scrolling sections: close-panel button at the top right, 24 in */
     .panel-head { display: flex; justify-content: flex-end; flex: none; padding: var(--space-100) var(--space-100) 0; }   /* close-panel button 8 in */
     .panel-body, .dialog { color: var(--text-secondary); }   /* labels, hex codes, values, Format */
-    .input input[type="text"] { color: inherit; }
+    .colour-box input[type="text"] { color: inherit; }
     .panel-body { position: relative; flex: 1; overflow-y: auto; padding: 0 var(--space-500) var(--space-500); }
     .section + .section { margin-top: var(--space-700); }
     /* the Export heading takes focus when the dialog opens (so no button shows a ring); it isn't a control */
@@ -224,12 +224,12 @@
     .colour-fields { display: grid; grid-template-columns: var(--label-column) max-content; align-items: center; column-gap: var(--space-200); row-gap: var(--space-100); }
     .colour-field { display: contents; }
     .colour-field[hidden] { display: none; }
-    .input {
+    .colour-box {
       --sq-fill: var(--surface-field);
       display: inline-flex; align-items: center; gap: var(--space-100);
       height: var(--control-height); padding: 0 var(--space-100) 0 var(--space-50);
     }
-    .input input[type="text"] { width: 7ch; padding: 0; border: 0; background: none; outline: none; text-transform: uppercase; }
+    .colour-box input[type="text"] { width: 7ch; padding: 0; border: 0; background: none; outline: none; text-transform: uppercase; }
     input[type="color"] {
       --r: var(--radius-xs);
       width: var(--swatch); height: var(--swatch); padding: 0; border: 0; background: none; cursor: pointer; flex: none;
@@ -407,15 +407,15 @@
             <div class="colour-fields" hidden>   <!-- hidden for now (Craig, 9 November); presets set the colours -->
               <label class="colour-field">
                 <span>Shadows</span>
-                <span class="input sq"><input type="color" id="c-dark" aria-label="Shadow colour" /><input type="text" class="mono" id="c-dark-hex" maxlength="7" aria-label="Shadow colour hex" /></span>
+                <span class="colour-box sq"><input type="color" id="c-dark" aria-label="Shadow colour" /><input type="text" class="mono" id="c-dark-hex" maxlength="7" aria-label="Shadow colour hex" /></span>
               </label>
               <label class="colour-field" id="mid-row">
                 <span>Midtones</span>
-                <span class="input sq"><input type="color" id="c-mid" aria-label="Midtone colour" /><input type="text" class="mono" id="c-mid-hex" maxlength="7" aria-label="Midtone colour hex" /></span>
+                <span class="colour-box sq"><input type="color" id="c-mid" aria-label="Midtone colour" /><input type="text" class="mono" id="c-mid-hex" maxlength="7" aria-label="Midtone colour hex" /></span>
               </label>
               <label class="colour-field">
                 <span>Highlights</span>
-                <span class="input sq"><input type="color" id="c-light" aria-label="Highlight colour" /><input type="text" class="mono" id="c-light-hex" maxlength="7" aria-label="Highlight colour hex" /></span>
+                <span class="colour-box sq"><input type="color" id="c-light" aria-label="Highlight colour" /><input type="text" class="mono" id="c-light-hex" maxlength="7" aria-label="Highlight colour hex" /></span>
               </label>
             </div>
             <div class="field slider">
