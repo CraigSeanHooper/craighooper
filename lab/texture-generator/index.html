@@ -177,11 +177,11 @@
       background: var(--surface-page); clip-path: var(--sq-inner, inset(0 round calc(var(--radius-lg) - var(--stroke-sm))));
     }
     .grabber { display: none; }
-    /* fixed header above the scrolling sections: close-panel button at the top right, 24 in from the top and side */
-    .panel-head { display: flex; justify-content: flex-end; flex: none; padding: var(--space-500) var(--space-500) 0; }
+    /* fixed header above the scrolling sections: close-panel button at the top right, 8 in from the top and side */
+    .panel-head { display: flex; justify-content: flex-end; flex: none; padding: var(--space-100) var(--space-100) 0; }
     .panel-body, .dialog { color: var(--text-secondary); }   /* labels, hex codes, values, Format */
     .colour-box input[type="text"] { color: inherit; }
-    .panel-body { position: relative; flex: 1; overflow-y: auto; padding: var(--space-500); }
+    .panel-body { position: relative; flex: 1; overflow-y: auto; padding: 0 var(--space-500) var(--space-500); }
     .section + .section { margin-top: var(--space-800); }
     /* the Export heading takes focus when the dialog opens (so no button shows a ring); it isn't a control */
     #export-title:focus { outline: none; }
@@ -193,9 +193,9 @@
 
     .field + .field { margin-top: var(--space-500); }
     .row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-200); }
-    .stack > * + * { margin-top: var(--space-300); }
+    .stack > * + * { margin-top: var(--space-400); }   /* Colour: tabs to presets, presets to Strength */
     .stack > .heading + * { margin-top: 0; }   /* the heading's own margin is the whole gap */
-    .colours > .slider, #quality-field { margin-top: var(--space-400); }   /* presets to Strength, Format to JPG quality */
+    .colours > .slider, #quality-field { margin-top: var(--space-400); }   /* .slider here keeps Strength on the same gap; Format to JPG quality */
 
     /* Sliders: the Foundations slider (.slider, foundations-components.css and .js). */
 
@@ -351,12 +351,12 @@
       .panel[data-closing], .dialog-wrap[data-closing] { pointer-events: none; }   /* sliding away: taps go through (effects.js slides the sheets) */
       .dialog-wrap::backdrop { background: transparent; }   /* no overlay behind the phone sheet */
 
-      /* spacing steps down: 16 padding, 24 between sections, 16 heading to controls, 16 between controls, 12 tabs to presets */
+      /* spacing steps down: 16 padding, 24 between sections, 16 heading to controls, 16 between controls */
       .panel-body { padding: var(--space-300); }
       .section + .section { margin-top: var(--space-500); }
       .heading { margin-bottom: var(--space-300); }
       .field + .field, .colours > .slider, #quality-field { margin-top: var(--space-300); }
-      .stack > * + *:not(.heading + *, .slider) { margin-top: var(--space-200); }
+      .stack > * + *:not(.heading + *, .slider) { margin-top: var(--space-300); }
 
       /* the Export sheet: same content as the desktop dialog, as tall as the section sheets */
       .dialog { padding: var(--space-100) var(--space-300) var(--space-300); }
