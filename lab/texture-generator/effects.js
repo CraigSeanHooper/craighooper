@@ -612,10 +612,12 @@
   // leaves the way it came (down), and a quick snap back when a swipe doesn't close it.
   // Phone menus (9 November) float above the bar: they fade in over the same 500ms
   // while rising RISE px, and fade out sinking the same way.
-  // Reduced motion: they fade without moving. Desktop: no animation at all.
+  // Reduced motion: they fade without moving. Desktop: the Export dialog has no animation; the
+  // panel's slide is in the CSS (--panel-motion), and here it only stays visible until it's done.
   var SHEET_EASE = "cubic-bezier(0.32, 0.72, 0, 1)", SNAP_EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
   var REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
   var RISE = 8;   // space/100
+  var PANEL_MS = 200;   // same as --panel-motion in index.html
   function animates() { return MOBILE.matches; }
   function rise() { return REDUCE.matches ? 0 : RISE; }
   function settle(el) { el.style.transition = ""; el.style.transform = ""; el.style.opacity = ""; }
@@ -648,6 +650,12 @@
   }
   function hideSheet(el, instant) {
     if (isOut(el)) return;
+    if (!instant && !MOBILE.matches && !isDialog(el) && !REDUCE.matches) {   // desktop panel: hide it once it's behind the rail
+      var token = (el._slide || 0) + 1; el._slide = token;   // opening it again mid-way cancels this
+      el.dataset.closing = "1";
+      setTimeout(function () { if (el._slide === token) { delete el.dataset.closing; conceal(el); } }, PANEL_MS + 50);
+      return;
+    }
     if (instant || !animates()) { el._slide = (el._slide || 0) + 1; delete el.dataset.closing; conceal(el); settle(el); return; }
     el.dataset.closing = "1";
     // the dialog fades out as an ordinary (non-modal) one, so the page answers taps straight away

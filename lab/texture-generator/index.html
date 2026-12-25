@@ -39,6 +39,7 @@
     :root {
       --rail-width: calc(var(--avatar-lg) + var(--space-100) * 2);   /* 64: the 48 avatar with 8 each side */
       --panel-width: 380px;
+      --panel-motion: 200ms cubic-bezier(0.23, 1, 0.32, 1);   /* quick ease-out; effects.js has the same 200 (PANEL_MS) */
       --rail-button: var(--scale-base-40);
       --control-height: var(--scale-base-32);   /* hex boxes */
       --swatch: var(--scale-base-24);
@@ -110,11 +111,24 @@
     }
 
     /* rail | panel (only while open) | photo. The rail never moves; the photo takes what's left. */
-    .app { display: grid; grid-template-columns: var(--rail-width) 1fr; grid-template-rows: 1fr; height: 100%; }
+    .app { display: grid; grid-template-columns: var(--rail-width) 0px 1fr; grid-template-rows: 1fr; height: 100%; }
     .app.open { grid-template-columns: var(--rail-width) var(--panel-width) 1fr; }
     .rail { grid-column: 1; grid-row: 1; }
     .panel { grid-column: 2; grid-row: 1; }
-    .stage { grid-column: -2 / -1; grid-row: 1; }
+    .stage { grid-column: 3; grid-row: 1; }
+    /* desktop: the panel's column grows and shrinks, so the panel slides out from behind the rail and
+       the photo moves with it. effects.js hides the panel once it's back behind the rail. */
+    @media (min-width: 1024px) {
+      .rail { position: relative; z-index: 2; background: var(--surface-page); }
+      .panel { width: var(--panel-width); justify-self: end; }
+      .panel[data-closing] { pointer-events: none; }
+    }
+    @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+      .app { transition: grid-template-columns var(--panel-motion); }
+      .start { transition: transform var(--panel-motion); }
+      .panel::before { transition: opacity var(--panel-motion); }
+      .app:not(.open) .panel::before { opacity: 0; }   /* so no shadow is left beside the rail */
+    }
 
     /* ---------- icons: Foundations line icons, drawn in the text colour ---------- */
     /* Icons: Foundations Icon (.icon, foundations-components.css). */
