@@ -7,6 +7,14 @@
   src: url("/assets/fonts/KMRMelangeGrotesk-SemiBold.woff2") format("woff2");
   font-weight: 600; font-style: normal; font-display: swap;   /* SemiBold */
 }
+/* The same file for the headline, with a shorter measured height. Its lines sit close together, so
+   without this the second line's selection highlight cuts off the tails (g, y) of the first. */
+@font-face {
+  font-family: "KMR Melange Grotesk Headline";
+  src: url("/assets/fonts/KMRMelangeGrotesk-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+  ascent-override: 86.1%; descent-override: 20.2%; line-gap-override: 0%;   /* both 12.5% less than the font's own, so the text doesn't move */
+}
 
 /* Tokens (colours, sizes, type, dark mode) come from foundations-tokens.css, loaded first.
    Only the site's own layout sizes live here. */
@@ -40,10 +48,15 @@ body {
 }
 h1, p { margin: 0; }
 
+/* Selected text: lime with dark text, the same in light and dark. The 99% stops Safari from
+   fading a solid selection colour, which would turn it murky on the dark page. */
+::selection { background-color: color-mix(in srgb, var(--surface-selection) 99%, transparent); color: var(--text-selection); }
+img::selection { background-color: transparent; }   /* pictures stay visible when everything is selected */
+
 /* ---------------- TEXT STYLES ---------------- */
 /* .h1 and .body-semibold-lg come from foundations-tokens.css (and step down at 820px there).
    Here: their colours, and a stand-in font while Melange loads. */
-.h1 { font-family: var(--font-family-heading), system-ui, sans-serif; color: var(--text-primary); }
+.h1 { font-family: "KMR Melange Grotesk Headline", var(--font-family-heading), system-ui, sans-serif; color: var(--text-primary); }
 .body-semibold-lg { font-family: var(--font-family-body-strong), system-ui, sans-serif; color: var(--text-secondary); }
 
 /* ---------------- LAYOUT ---------------- */

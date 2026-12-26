@@ -55,6 +55,17 @@
   --colour-red-80: #631617;
   --colour-red-90: #330d0c;
   --colour-red-95: #1c0606;
+  --colour-lime-5: #ecfaa0;
+  --colour-lime-10: #dff06e;
+  --colour-lime-20: #c5d72b;
+  --colour-lime-30: #acbd00;
+  --colour-lime-40: #93a101;
+  --colour-lime-50: #7b8702;
+  --colour-lime-60: #626c00;
+  --colour-lime-70: #4a5200;
+  --colour-lime-80: #313601;
+  --colour-lime-90: #191c02;
+  --colour-lime-95: #0c0e02;
   --colour-black-alpha-0: #00000000;
   --colour-black-alpha-5: #0000000d;
   --colour-black-alpha-10: #0000001a;
@@ -321,6 +332,7 @@
   --text-tag: var(--brand-colour-neutral-70);
   --text-tooltip: var(--brand-colour-neutral-0);
   --text-error: var(--brand-colour-error-60);
+  --text-selection: var(--brand-colour-neutral-90);
   --surface-page: var(--brand-colour-neutral-0);
   --surface-raised: var(--brand-colour-neutral-5);
   --surface-accent: var(--brand-colour-accent);
@@ -331,6 +343,7 @@
   --surface-grabber: var(--brand-colour-neutral-20);
   --surface-field: var(--brand-colour-neutral-0);
   --surface-scrim: var(--colour-black-alpha-80);
+  --surface-selection: var(--colour-lime-5);
   --surface-handle: var(--brand-colour-neutral-0);
   --surface-tooltip: var(--brand-colour-neutral-90);
   --surface-slider-track: var(--brand-colour-neutral-10);
@@ -388,6 +401,7 @@
     --text-tag: var(--brand-colour-neutral-20);
     --text-tooltip: var(--brand-colour-neutral-0);
     --text-error: var(--brand-colour-error-30);
+    --text-selection: var(--brand-colour-neutral-90);
     --surface-page: var(--brand-colour-neutral-90);
     --surface-raised: var(--brand-colour-neutral-95);
     --surface-accent: var(--brand-colour-accent);
@@ -398,6 +412,7 @@
     --surface-grabber: var(--brand-colour-neutral-50);
     --surface-field: var(--brand-colour-neutral-90);
     --surface-scrim: var(--colour-black-alpha-80);
+    --surface-selection: var(--colour-lime-5);
     --surface-handle: var(--brand-colour-neutral-90);
     --surface-tooltip: var(--brand-colour-neutral-80);
     --surface-slider-track: var(--brand-colour-neutral-70);
