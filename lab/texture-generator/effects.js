@@ -426,36 +426,38 @@
   }
 
   // Light leak: stray light getting in through the back of the camera and fogging one
-  // side of the film. The light is added to the photo, so dark areas take it most and
-  // detail still shows through. Where it's faint only the red layer catches it, then it
-  // turns orange, then pale yellow where it's strongest. In Duotone and Tritone it moves
-  // the photo toward its own highlight colour, a little paler where it's strongest. Its shape is measured in shares of the photo's width and
-  // height, so the preview and the download match.
+  // side of the film. It has a shape, as real ones do: a bright band down the side with a
+  // wandering edge, a fainter sheet behind it, and a ray slanting across. The light is
+  // added to the photo, so dark areas take it most and detail still shows through. Where
+  // it's faint only the red layer catches it, then it turns orange, then pale yellow where
+  // it's strongest. In Duotone and Tritone it moves the photo toward its own highlight
+  // colour, a little paler where it's strongest. Its shape is measured in shares of the
+  // photo's width and height, so the preview and the download match.
   var LEAK = {
-    light: 2.1,                  // how strong the light is at 100
-    reach: 0.2, haze: 0.5,       // how far in the leak and its faint haze go, as a share of the width
-    hazeAmount: 0.16,
-    middle: 0.36, tall: 0.36,    // where down the side it sits, and how much of the side it covers
-    lean: 0.16,                  // how much it slants
-    streak: 0.3,                 // a thin slanted streak reaching further in
-    second: 0.3,                 // a fainter leak in the opposite bottom corner
-    take: [1.5, 0.62, 0.2],      // how readily each colour layer catches the light
-    toe: [1, 1.5, 1.9],          // how late each one starts to
-    stain: 0.42,                 // how much it warms areas that are already bright, so it shows there too
-    pale: 0.45                   // how far past the highlight colour it can go (Duotone and Tritone)
+    light: 1.25,                 // how strong the light is at 100
+    wide: 0.17, lean: 0.13,      // how far in the main leak reaches, as a share of the width, and how much wider it is at the top
+    wave: 0.16,                  // how much its edge wanders
+    crisp: 0.024, loose: 0.055,  // how soft that edge is at the top and at the bottom
+    flat: 0.3, core: 0.95,       // its strength just inside the edge, and the extra at the side of the photo
+    veil: 0.13,                  // a fainter, wider sheet of light behind it
+    ray: 0.3, slope: 0.5,        // a ray slanting down across the photo: its strength and angle
+    take: [1.8, 0.48, 0.13],     // how readily each colour layer catches the light
+    toe: [1, 1.5, 2],            // how late each one starts to
+    stain: [0, 0.8, 0.8],        // how much it colours areas that are already bright, so it shows there too
+    pale: 0.7                    // how far past the highlight colour it can go (Duotone and Tritone)
   };
   async function leak(ctx, W, H, s) {
     var n = 200, m = 200, N = n * m, E = new Float32Array(N), noise = makeNoise(textureSeed * 11 + 6), wait, x, y, c, i, BAND = 256;
     for (y = 0, i = 0; y < m; y++) {
       if ((wait = tick())) await wait;
-      var b = y / (m - 1), side = (b - LEAK.middle) / LEAK.tall;
-      var body = Math.exp(-side * side * (0.7 + noise(b * 3 + 40, 3, 2) * 0.6)) * (0.65 + 0.7 * noise(b * 4 + 9, 7, 2));
-      var reach = LEAK.reach * (0.5 + noise(b * 3.2 + 20, 11, 2));
+      var b = y / (m - 1), body = 0.7 + 0.6 * noise(b * 3 + 9, 7, 2);
+      var edge = LEAK.wide + LEAK.lean * (0.5 - b) + (noise(b * 2.4 + 20, 11, 2) - 0.5) * LEAK.wave, soft = LEAK.crisp + (LEAK.loose - LEAK.crisp) * b;
+      var back = edge * 1.5 + 0.1 + (noise(b * 2 + 50, 4, 2) - 0.5) * LEAK.wave;
       for (x = 0; x < n; x++, i++) {
-        var a = 1 - x / (n - 1), d = Math.max(0, a + LEAK.lean * (b - LEAK.middle) + (noise(a * 3, b * 3 + 60, 2) - 0.5) * 0.08);
-        var q = a - 1, z = b - 1, t = b - 0.56 + 0.2 * a + (noise(a * 4 + 30, 5, 2) - 0.5) * 0.05, low = Math.exp(-(q * q / 0.03 + z * z / 0.09) * (0.7 + 0.6 * noise(a * 3 + 80, b * 3, 2)));
-        E[i] = body * (Math.exp(-Math.pow(d / reach, 1.5)) + LEAK.hazeAmount * Math.exp(-d / LEAK.haze * 2)) + LEAK.second * low
-             + LEAK.streak * Math.exp(-a * a / 0.16 - t * t / (t < 0 ? 0.0015 : 0.006));
+        var a = 1 - x / (n - 1), t = (b - 0.16) / (a + 0.14) - LEAK.slope;
+        E[i] = body * (LEAK.flat + LEAK.core * Math.exp(-Math.pow(a / (edge * 0.6), 1.7))) / (1 + Math.exp((a - edge) / soft))
+             + LEAK.veil / (1 + Math.exp((a - back) / 0.05))
+             + LEAK.ray * Math.exp(-t * t / (t > 0 ? 0.003 : 0.05) - a / 0.34);
       }
     }
     // how much of the light each layer takes, looked up by strength
@@ -483,7 +485,7 @@
           }
           for (c = 0; c < 3; c++) {
             var v = p[i + c], lit = 0, toned = 0;
-            if (mix < 1) { var k = take[c][lo] + (take[c][lo + 1] - take[c][lo]) * f; lit = (255 - v) * k - v * (red - k) * LEAK.stain * (1 - k); }
+            if (mix < 1) { var k = take[c][lo] + (take[c][lo + 1] - take[c][lo]) * f; lit = (255 - v) * k - v * (red - k) * LEAK.stain[c] * (1 - k); }
             if (mix) { var T = to * 3 + c, next = ramp[T] + (ramp[T + 3] - ramp[T]) * part; toned = next - ramp[from * 3 + c] + (255 - next) * pale; }
             p[i + c] = v + lit * (1 - mix) + toned * mix + grit;
           }
