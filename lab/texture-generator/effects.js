@@ -326,18 +326,20 @@
 
   // VHS: plays the photo back off a tape. It is "recorded" onto a fixed grid (a set
   // number of lines, and samples along each line) whatever size the photo is, so the
-  // preview and the download match. On tape, brightness keeps some detail but colour
-  // keeps very little: it smears sideways and trails to the right. Everything else
+  // preview and the download match. On tape, colour keeps very little detail: it
+  // smears sideways and trails to the right. Brightness stays close to the photo's
+  // own, so the picture still looks sharp. Everything else
   // (line wobble, noise, scan lines, dropouts) is kept faint on purpose.
   var VHS = {
     line: 3.4, sample: 2,      // size of one tape line and one sample, on a 2000px photo
-    soft: 2.3,                 // how much fine detail is lost, in samples
-    ring: 0.5,                 // faint outline a VCR's sharpening leaves beside edges
+    detail: 0.7,               // how much of the photo's own sharpness stays at full strength
+    soft: 1.2,                 // how soft the tape's copy is, in samples
+    ring: 0.4,                 // faint outline a VCR's sharpening leaves beside edges
     bleed: 20, delay: 26,      // colour smear, and how much of its drift is pulled back, in samples
-    wobble: 3.5, jitter: 0.6,   // slow sway and line-to-line shake, in units
+    wobble: 3, jitter: 0.15,   // slow sway and line-to-line shake, in units
     noise: 0.05, blotch: 0.03, // brightness and colour noise
     scan: 0.03,                // scan lines: barely there
-    lift: 0.06, top: 0.95,     // milky blacks, slightly dulled whites
+    lift: 0.05, top: 0.98,     // milky blacks, slightly dulled whites
     glow: 0.22,                // bright areas spill a little
     drops: 3                   // short white nicks in the tape
   };
@@ -431,7 +433,7 @@
     }
 
     // play back: each row sits between two tape lines
-    var mixY = Math.min(1, k * 2.5), scan = VHS.scan * k * Math.max(0, Math.min(1, H / lines - 1.2));
+    var mixC = Math.min(1, k * 2.5), mixY = mixC * (1 - VHS.detail), scan = VHS.scan * k * Math.max(0, Math.min(1, H / lines - 1.2));
     var src = new Uint8ClampedArray(W * 4);
     for (top = 0; top < H; top += BAND) {
       var h = Math.min(BAND, H - top);
@@ -450,14 +452,14 @@
           u = u < 0 ? 0 : u > n - 1.001 ? n - 1.001 : u;
           var u0 = u | 0, w = u - u0, e = o0 + u0, f0 = o1 + u0;
           var ty = tapeAt(Yt, e, f0, w, t), ti = tapeAt(It, e, f0, w, t), tq = tapeAt(Qt, e, f0, w, t);
-          // the photo itself, moved by the same amount, for low settings to mix with
+          // the photo itself, moved by the same amount, to keep its detail
           sx = sx < 0 ? 0 : sx > W - 1.001 ? W - 1.001 : sx;
           var q0 = (sx | 0) * 4, qw = sx - (sx | 0);
           r = (src[q0] + (src[q0 + 4] - src[q0]) * qw) / 255;
           g = (src[q0 + 1] + (src[q0 + 5] - src[q0 + 1]) * qw) / 255;
           b = (src[q0 + 2] + (src[q0 + 6] - src[q0 + 2]) * qw) / 255;
           var sy = 0.299 * r + 0.587 * g + 0.114 * b, si = 0.596 * r - 0.274 * g - 0.322 * b, sq = 0.211 * r - 0.523 * g + 0.312 * b;
-          sy = (sy + (ty - sy) * mixY) * dark; si += (ti - si) * mixY; sq += (tq - sq) * mixY;
+          sy = (sy + (ty - sy) * mixY) * dark; si += (ti - si) * mixC; sq += (tq - sq) * mixC;
           i = row + x * 4;
           p[i] = (sy + 0.956 * si + 0.621 * sq) * 255;
           p[i + 1] = (sy - 0.272 * si - 0.647 * sq) * 255;
