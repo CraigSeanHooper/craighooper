@@ -41,11 +41,11 @@
     amount: 100,
     brightness: 0, contrast: 0, midtones: 0,
     grain: 0, grainSize: 4, speckle: 0,
-    misregister: 0, vignette: 0, film: 0, vhs: 0,
+    misregister: 0, vignette: 0, film: 0, leak: 0, vhs: 0,
     quality: 100,
     format: "jpg"
   };
-  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette", "film", "vhs",
+  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette", "film", "leak", "vhs",
                  "grain", "grainSize", "speckle", "quality"];
 
   var s = JSON.parse(JSON.stringify(DEFAULTS));
@@ -188,6 +188,7 @@
     data = px = tone = null;   // let the browser reclaim the pixel copy straight away
     if (s.film > 0) await film(ctx, W, H, U, s);
     if (s.vignette > 0) await vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
+    if (s.leak > 0) await leak(ctx, W, H, s);
     if (s.vhs > 0) await vhs(ctx, W, H, U, s);
 
     // speckle is printed in the shadow colour (near-black in Original mode)
@@ -260,6 +261,16 @@
       for (var c = 0; c < 3; c++) ramp[i * 3 + c] = i * (1 - mix) + (stops[lo][c] + (stops[lo + 1][c] - stops[lo][c]) * (at - lo)) * mix;
     }
     return ramp;
+  }
+  // the way back: for each brightness, the nearest tone in the photo's own colours
+  function tonesByBrightness(ramp) {
+    var out = new Uint8Array(256), bright = new Float32Array(256), i, l;
+    for (i = 0; i < 256; i++) bright[i] = ramp[i * 3] * 0.2126 + ramp[i * 3 + 1] * 0.7152 + ramp[i * 3 + 2] * 0.0722;
+    for (i = 0; i < 256; i++) {
+      var best = 1e9;
+      for (l = 0; l < 256; l++) { var gap = Math.abs(bright[l] - i); if (gap < best) { best = gap; out[i] = l; } }
+    }
+    return out;
   }
   async function misregister(p, W, H, U, s, tone) {
     var d = s.misregister / 100 * 14 * U, n = W * H, wait, x, y, i, k;
@@ -414,6 +425,74 @@
     }
   }
 
+  // Light leak: stray light getting in through the back of the camera and fogging one
+  // side of the film. The light is added to the photo, so dark areas take it most and
+  // detail still shows through. Where it's faint only the red layer catches it, then it
+  // turns orange, then pale yellow where it's strongest. In Duotone and Tritone it moves
+  // the photo toward its own highlight colour, a little paler where it's strongest. Its shape is measured in shares of the photo's width and
+  // height, so the preview and the download match.
+  var LEAK = {
+    light: 2.1,                  // how strong the light is at 100
+    reach: 0.2, haze: 0.5,       // how far in the leak and its faint haze go, as a share of the width
+    hazeAmount: 0.16,
+    middle: 0.36, tall: 0.36,    // where down the side it sits, and how much of the side it covers
+    lean: 0.16,                  // how much it slants
+    streak: 0.3,                 // a thin slanted streak reaching further in
+    second: 0.3,                 // a fainter leak in the opposite bottom corner
+    take: [1.5, 0.62, 0.2],      // how readily each colour layer catches the light
+    toe: [1, 1.5, 1.9],          // how late each one starts to
+    stain: 0.42,                 // how much it warms areas that are already bright, so it shows there too
+    pale: 0.45                   // how far past the highlight colour it can go (Duotone and Tritone)
+  };
+  async function leak(ctx, W, H, s) {
+    var n = 200, m = 200, N = n * m, E = new Float32Array(N), noise = makeNoise(textureSeed * 11 + 6), wait, x, y, c, i, BAND = 256;
+    for (y = 0, i = 0; y < m; y++) {
+      if ((wait = tick())) await wait;
+      var b = y / (m - 1), side = (b - LEAK.middle) / LEAK.tall;
+      var body = Math.exp(-side * side * (0.7 + noise(b * 3 + 40, 3, 2) * 0.6)) * (0.65 + 0.7 * noise(b * 4 + 9, 7, 2));
+      var reach = LEAK.reach * (0.5 + noise(b * 3.2 + 20, 11, 2));
+      for (x = 0; x < n; x++, i++) {
+        var a = 1 - x / (n - 1), d = Math.max(0, a + LEAK.lean * (b - LEAK.middle) + (noise(a * 3, b * 3 + 60, 2) - 0.5) * 0.08);
+        var q = a - 1, z = b - 1, t = b - 0.56 + 0.2 * a + (noise(a * 4 + 30, 5, 2) - 0.5) * 0.05, low = Math.exp(-(q * q / 0.03 + z * z / 0.09) * (0.7 + 0.6 * noise(a * 3 + 80, b * 3, 2)));
+        E[i] = body * (Math.exp(-Math.pow(d / reach, 1.5)) + LEAK.hazeAmount * Math.exp(-d / LEAK.haze * 2)) + LEAK.second * low
+             + LEAK.streak * Math.exp(-a * a / 0.16 - t * t / (t < 0 ? 0.0015 : 0.006));
+      }
+    }
+    // how much of the light each layer takes, looked up by strength
+    var STEPS = 1024, TOP = 1.6, take = [0, 1, 2].map(function () { return new Float32Array(STEPS + 2); }), all = new Float32Array(STEPS + 2);
+    for (i = 0; i < STEPS + 2; i++) {
+      var e = i / STEPS * TOP * LEAK.light * s.leak / 100;
+      for (c = 0; c < 3; c++) take[c][i] = 1 - Math.exp(-LEAK.take[c] * Math.pow(e, LEAK.toe[c]));
+      all[i] = 1 - Math.exp(-0.85 * Math.pow(e, 1.2));
+    }
+    var mix = s.mode === "original" ? 0 : s.amount / 100, ramp = toneRamp(s), toneOf = tonesByBrightness(ramp);
+    for (var top = 0; top < H; top += BAND) {   // a strip at a time, to keep memory down on phones
+      var h = Math.min(BAND, H - top), img = ctx.getImageData(0, top, W, h), p = img.data;
+      for (y = 0, i = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var Y = top + y, gy = Math.min(m - 1.001, (Y + 0.5) / H * (m - 1)), y0 = gy | 0, fy = gy - y0, line = y0 * n;
+        for (x = 0; x < W; x++, i += 4) {
+          var gx = Math.min(n - 1.001, (x + 0.5) / W * (n - 1)), x0 = gx | 0;
+          var at = Math.min(STEPS, tapeAt(E, line + x0, line + x0 + n, gx - x0, fy) / TOP * STEPS), lo = at | 0, f = at - lo;
+          if (at < 0.5) continue;
+          var grit = 0.06711056 * x + 0.00583715 * Y; grit = 52.9829189 * (grit - Math.floor(grit)); grit = grit - Math.floor(grit) - 0.5;   // stops smooth areas showing bands
+          var w = all[lo] + (all[lo + 1] - all[lo]) * f, red = take[0][lo] + (take[0][lo + 1] - take[0][lo]) * f, from = 0, to = 0, part = 0, pale = 0;
+          if (mix) {
+            from = toneOf[(p[i] * 0.2126 + p[i + 1] * 0.7152 + p[i + 2] * 0.0722) | 0];
+            part = from + (255 - from) * w; to = Math.min(254, part | 0); part -= to; pale = w * w * LEAK.pale * (to / 255) * (to / 255);
+          }
+          for (c = 0; c < 3; c++) {
+            var v = p[i + c], lit = 0, toned = 0;
+            if (mix < 1) { var k = take[c][lo] + (take[c][lo + 1] - take[c][lo]) * f; lit = (255 - v) * k - v * (red - k) * LEAK.stain * (1 - k); }
+            if (mix) { var T = to * 3 + c, next = ramp[T] + (ramp[T + 3] - ramp[T]) * part; toned = next - ramp[from * 3 + c] + (255 - next) * pale; }
+            p[i + c] = v + lit * (1 - mix) + toned * mix + grit;
+          }
+        }
+      }
+      ctx.putImageData(img, 0, top);
+    }
+  }
+
   // VHS: plays the photo back off a tape. It is "recorded" onto a fixed grid (a set
   // number of lines, and samples along each line) whatever size the photo is, so the
   // preview and the download match. On tape, colour keeps very little detail: it
@@ -565,24 +644,49 @@
     return a + (b - a) * t;
   }
 
-  // Speckle: small round specks, gathered in drifts like dust or ink spatter.
+  // Speckle: fine specks gathered in drifts, like ink spatter or dust on a print. Most are
+  // tiny and faint, a few are bigger and darker, and no two have quite the same outline.
+  // Every speck has its own place and its own point on the slider where it appears, so
+  // moving the slider adds specks without shuffling the ones already there.
   // (Larger blots were tried and removed: Craig prefers only the small ones.)
+  var SPECK = {
+    density: 0.12,               // places a speck could land, per 2000px-scale pixel
+    fine: 0.38, big: 1.25,       // smallest and largest size, in 2000px-scale pixels
+    stray: 0.035,                // how many land outside the drifts
+    faint: 0.4                   // how dark the smallest are (the largest are solid)
+  };
   async function speckle(ctx, W, H, U, ink, s) {
     var fbm = makeNoise(textureSeed * 3 + 1), rand = mulberry32(textureSeed * 7 + 5);
-    var amt = s.speckle / 100, freq = 5 / Math.max(W, H);
-    var tries = Math.round(W * H / (U * U) * 0.07 * amt), TAU = Math.PI * 2, wait;
-    ctx.save();
-    ctx.fillStyle = ink;
+    var amt = s.speckle / 100, freq = 5 / Math.max(W, H), tries = Math.round(W * H / (U * U) * SPECK.density), TAU = Math.PI * 2, wait;
+    // how likely a speck is across the photo, worked out once on a small map
+    var map = 160, drifts = new Float32Array(map * map);
+    for (var my = 0; my < map; my++) for (var mx = 0; mx < map; mx++) {
+      var thick = fbm((mx + 0.5) / map * W * freq, (my + 0.5) / map * H * freq, 4);
+      drifts[my * map + mx] = Math.pow(Math.max(0, (thick - 0.34) / 0.5), 1.8) * 0.75 + SPECK.stray;
+    }
+    ctx.save(); ctx.fillStyle = ink;
     for (var n = 0; n < tries; n++) {
-      if ((n & 4095) === 0 && (wait = tick())) await wait;
-      var x = rand() * W, y = rand() * H;
-      // drifts: keep a speck only where the cluster noise is high enough
-      var c = fbm(x * freq, y * freq, 4);
-      if (rand() > Math.pow(Math.max(0, (c - 0.3) / 0.7), 1.3) * (0.4 + amt * 0.6)) continue;
-      var size = rand(), r = U * (0.45 + 0.5 * size * size * size);   // small specks only
-      ctx.globalAlpha = 0.65 + rand() * 0.35;
+      if ((n & 2047) === 0 && (wait = tick())) await wait;
+      // always the same number of draws for each speck, so the next one never moves
+      var ax = rand(), ay = rand(), x = ax * W, y = ay * H, chance = rand(), size = rand(), turn = rand() * TAU, long = rand(), dark = rand(), lump = rand();
+      var show = Math.min(1, (drifts[(ay * map | 0) * map + (ax * map | 0)] * amt - chance) / 0.02);   // eases in as its turn comes
+      if (show <= 0) continue;
+      size = Math.pow(size, 7);
+      var r = U * (SPECK.fine + (SPECK.big - SPECK.fine) * size) * (0.85 + 0.3 * long), k = 1 - 0.38 * long * long;
+      ctx.globalAlpha = show * Math.min(1, (SPECK.faint + (1 - SPECK.faint) * Math.sqrt(size)) * (0.75 + 0.5 * dark));
       ctx.beginPath();
-      ctx.arc(x, y, r, 0, TAU);
+      if (r < 1.2) ctx.ellipse(x, y, r, r * k, turn, 0, TAU);   // too small for an outline to show
+      else {
+        // an uneven outline through six points, rounded off between them
+        var px = [], py = [], j;
+        for (j = 0; j < 6; j++) {
+          var ang = j / 6 * TAU, out = r * 1.08 * (1 + 0.2 * Math.sin(ang * 2 + lump * TAU) + 0.13 * Math.sin(ang * 3 + lump * 40));
+          var ex = Math.cos(ang) * out, ey = Math.sin(ang) * out * k;
+          px.push(x + ex * Math.cos(turn) - ey * Math.sin(turn)); py.push(y + ex * Math.sin(turn) + ey * Math.cos(turn));
+        }
+        ctx.moveTo((px[5] + px[0]) / 2, (py[5] + py[0]) / 2);
+        for (j = 0; j < 6; j++) { var q = (j + 1) % 6; ctx.quadraticCurveTo(px[j], py[j], (px[j] + px[q]) / 2, (py[j] + py[q]) / 2); }
+      }
       ctx.fill();
     }
     ctx.restore();
@@ -655,16 +759,11 @@
     return tile;
   }
   async function grain(ctx, W, H, U, s) {
-    var tile = await grainTile(s.grainSize, U), T = tile.T, v = tile.v, wait, i, c, l;
+    var tile = await grainTile(s.grainSize, U), T = tile.T, v = tile.v, wait, i;
     // the photo's own colours from shadow to highlight, and the way back from brightness to tone
-    var mix = s.mode === "original" ? 0 : s.amount / 100, ramp = toneRamp(s), bright = new Float32Array(256), toneOf = new Uint8Array(256), weight = new Float32Array(256);
+    var mix = s.mode === "original" ? 0 : s.amount / 100, ramp = toneRamp(s), toneOf = tonesByBrightness(ramp), weight = new Float32Array(256);
     for (i = 0; i < 256; i++) {
-      bright[i] = ramp[i * 3] * 0.2126 + ramp[i * 3 + 1] * 0.7152 + ramp[i * 3 + 2] * 0.0722;
       weight[i] = (GRAIN.ends + (1 - GRAIN.ends) * 4 * i / 255 * (1 - i / 255)) * s.grain / 100 * GRAIN.strength / 40;
-    }
-    for (i = 0; i < 256; i++) {
-      var best = 1e9;
-      for (l = 0; l < 256; l++) { var gap = Math.abs(bright[l] - i); if (gap < best) { best = gap; toneOf[i] = l; } }
     }
     // in full colour, each layer of film has a little grain of its own
     var tint = (1 - mix) * GRAIN.colour, BAND = 256;
