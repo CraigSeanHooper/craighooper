@@ -627,14 +627,14 @@
     if (again || id !== photoId) update();
   }
 
-  var PHOTO_SHARE = 530 / 840;   // Figma: photo-loaded frames, desktop (Craig, 8 November: "smaller, like Figma")
+  var PHOTO_SHARE = 640 / 840;   // how much of the window's height a photo can take on desktop (Figma has 530 of 840; Craig asked for a bit larger)
   function fitPreview() {
     var c = $("preview");
     if (!previewBase) return;
     var stage = $("stage"), cs = getComputedStyle(stage);
     var aw = stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
     var ah = stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    // desktop: the photo stays as tall as in Craig's frames at most (530 of 840), centred with room around it
+    // desktop: the photo is centred with room around it
     if (!MOBILE.matches) ah = Math.min(ah, stage.clientHeight * PHOTO_SHARE);
     var k = Math.min(aw / c.width, ah / c.height);
     c.style.width = Math.floor(c.width * k) + "px";
