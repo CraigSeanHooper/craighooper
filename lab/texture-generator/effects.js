@@ -186,7 +186,7 @@
     if (s.misregister > 0) await misregister(px, W, H, U, s, tone);
     ctx.putImageData(data, 0, 0);
     data = px = tone = null;   // let the browser reclaim the pixel copy straight away
-    if (s.vignette > 0) vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
+    if (s.vignette > 0) await vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
 
     // speckle is printed in the shadow colour (near-black in Original mode)
     if (s.speckle > 0) await speckle(ctx, W, H, U, s.mode === "original" ? "#141414" : s.dark, s);
@@ -290,13 +290,37 @@
     }
   }
 
-  // Darkens the edges toward the shadow colour.
-  function vignette(ctx, W, H, colour, s) {
-    var c = hex(colour), r = Math.sqrt(W * W + H * H) / 2, k = s.vignette / 100;
-    var g = ctx.createRadialGradient(W / 2, H / 2, r * (0.75 - k * 0.45), W / 2, H / 2, r);
-    g.addColorStop(0, "rgba(" + c + ",0)");
-    g.addColorStop(1, "rgba(" + c + "," + (0.25 + k * 0.6).toFixed(3) + ")");
-    ctx.save(); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+  // Vignette: the edges sink gradually toward the shadow colour. The fade starts
+  // near the middle and eases in and out, so there's no visible ring where it
+  // begins, and it follows the photo's shape halfway between a circle and an oval.
+  // A speck of noise, too fine to see, stops flat colours from showing bands.
+  var VIGNETTE_MAX = 0.8, VIGNETTE_FROM = 0.15, VIGNETTE_TO = 1.25;   // strongest fade, and where it starts and ends (0 is the middle, 1 the corners)
+  async function vignette(ctx, W, H, colour, s) {
+    var ink = hex(colour), depth = s.vignette / 100 * VIGNETTE_MAX, STEPS = 2048, fade = new Float32Array(STEPS + 1), wait, i;
+    for (i = 0; i <= STEPS; i++) {
+      var t = (Math.sqrt(i / STEPS) - VIGNETTE_FROM) / (VIGNETTE_TO - VIGNETTE_FROM);
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      fade[i] = depth * t * t * (3 - 2 * t);
+    }
+    // how much each pixel's distance across and down counts; the corners come to 1
+    var cx = (W - 1) / 2, cy = (H - 1) / 2, round = 1 / (W * W + H * H), kx = 2 * round + 1 / (W * W), ky = 2 * round + 1 / (H * H), BAND = 256;
+    for (var top = 0; top < H; top += BAND) {   // a strip at a time, to keep memory down on phones
+      var h = Math.min(BAND, H - top), d = ctx.getImageData(0, top, W, h), p = d.data;
+      for (var y = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var Y = top + y, dy = (Y - cy) * (Y - cy) * ky;
+        for (var x = 0; x < W; x++) {
+          var at = ((x - cx) * (x - cx) * kx + dy) * STEPS, lo = at | 0, a = fade[lo] + (fade[lo < STEPS ? lo + 1 : lo] - fade[lo]) * (at - lo);
+          if (a <= 0) continue;
+          var n = 0.06711056 * x + 0.00583715 * Y; n = 52.9829189 * (n - Math.floor(n)); n = n - Math.floor(n) - 0.5;
+          i = (y * W + x) * 4;
+          p[i] += (ink[0] - p[i]) * a + n;
+          p[i + 1] += (ink[1] - p[i + 1]) * a + n;
+          p[i + 2] += (ink[2] - p[i + 2]) * a + n;
+        }
+      }
+      ctx.putImageData(d, 0, top);
+    }
   }
 
   // Speckle: small round specks, gathered in drifts like dust or ink spatter.
