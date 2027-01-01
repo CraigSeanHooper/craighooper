@@ -41,11 +41,11 @@
     amount: 100,
     brightness: 0, contrast: 0, midtones: 0,
     grain: 0, grainSize: 4, speckle: 0,
-    misregister: 0, vignette: 0, vhs: 0,
+    misregister: 0, vignette: 0, film: 0, vhs: 0,
     quality: 100,
     format: "jpg"
   };
-  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette", "vhs",
+  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette", "film", "vhs",
                  "grain", "grainSize", "speckle", "quality"];
 
   var s = JSON.parse(JSON.stringify(DEFAULTS));
@@ -186,6 +186,7 @@
     if (s.misregister > 0) await misregister(px, W, H, U, s, tone);
     ctx.putImageData(data, 0, 0);
     data = px = tone = null;   // let the browser reclaim the pixel copy straight away
+    if (s.film > 0) await film(ctx, W, H, U, s);
     if (s.vignette > 0) await vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
     if (s.vhs > 0) await vhs(ctx, W, H, U, s);
 
@@ -212,6 +213,7 @@
   // narrow blocks, which keeps the extra memory to a few lines.
   async function blurPlate(src, W, H, r) {
     var whole = Math.floor(r), part = r - whole, size = 2 * r + 1, wait, x, y, c, k;
+    var half = src instanceof Float32Array ? 0 : 0.5;   // rounds to the nearest whole number where the image holds only those
     function pass(a, b, n, step, off) {   // one line of n values, `step` apart
       var last = n - 1, sum = 0, j;
       for (j = -whole; j <= whole; j++) sum += a[(j < 0 ? 0 : j > last ? last : j) * step + off];
@@ -226,7 +228,7 @@
       if ((wait = tick())) await wait;
       for (x = 0, k = y * W; x < W; x++) one[x] = src[k + x];
       pass(one, two, W, 1, 0); pass(two, one, W, 1, 0);
-      for (x = 0; x < W; x++) src[k + x] = one[x] + 0.5;
+      for (x = 0; x < W; x++) src[k + x] = one[x] + half;
     }
     var N = 16; one = new Float32Array(H * N); two = new Float32Array(H * N);
     for (x = 0; x < W; x += N) {
@@ -234,7 +236,7 @@
       var cols = Math.min(N, W - x);
       for (y = 0; y < H; y++) for (c = 0; c < cols; c++) one[y * N + c] = src[y * W + x + c];
       for (c = 0; c < cols; c++) { pass(one, two, H, N, c); pass(two, one, H, N, c); }
-      for (y = 0; y < H; y++) for (c = 0; c < cols; c++) src[y * W + x + c] = one[y * N + c] + 0.5;
+      for (y = 0; y < H; y++) for (c = 0; c < cols; c++) src[y * W + x + c] = one[y * N + c] + half;
     }
   }
   // reads a plate at its slipped position, between pixels so there's no stepping
@@ -318,6 +320,94 @@
           p[i] += (ink[0] - p[i]) * a + n;
           p[i + 1] += (ink[1] - p[i + 1]) * a + n;
           p[i + 2] += (ink[2] - p[i + 2]) * a + n;
+        }
+      }
+      ctx.putImageData(d, 0, top);
+    }
+  }
+
+  // Film glow: the look of an old twin-lens camera (a Rolleiflex) on film. Three things
+  // make it: light spilling softly out of the brightest areas, with a thin warm rim
+  // where it bounces back through the film; a lens that is sharp in the middle and
+  // gently softer and darker toward the corners; and highlights that ease off
+  // instead of burning out. In Duotone and Tritone the light takes the highlight
+  // colour. The spill is worked out on a small copy with a fixed number of cells, so
+  // the preview and the download match.
+  var FILM = {
+    cell: 4,                     // size of one cell, on a 2000px photo
+    from: 0.5, to: 0.95,         // tones that give off light: none below, all of it above
+    rim: 10, near: 32, far: 90,  // how far each spill reaches, in units
+    rimAmount: 1.1, nearAmount: 0.6, farAmount: 0.4,
+    hold: 0.75,                  // how much the spill is held back when most of the photo is bright, so it doesn't fog
+    rimTint: [1, 0.4, 0.18],     // the rim is orange-red, the rest slightly warm (Original only)
+    glowTint: [1, 0.9, 0.76],
+    soft: 0.6, clear: 0.45,      // corner softness, and how far from the middle it stays sharp
+    fall: 0.2,                   // how much darker the corners get
+    shoulder: 0.1,               // how much the brightest tones ease off
+    fade: 0.12                   // how much strong colour calms down (Original only)
+  };
+  async function film(ctx, W, H, U, s) {
+    var k = s.film / 100, n = Math.max(8, Math.round(W / (FILM.cell * U))), m = Math.max(8, Math.round(H / (FILM.cell * U))), N = n * m, BAND = 256;
+    var wait, x, y, c, i, j, top, h, d, p, small = [0, 1, 2].map(function () { return new Float32Array(N); }), count = new Float32Array(N), map = new Int32Array(W);
+    for (x = 0; x < W; x++) map[x] = Math.min(n - 1, x * n / W | 0);
+    for (top = 0; top < H; top += BAND) {   // a strip at a time, to keep memory down on phones
+      h = Math.min(BAND, H - top); p = ctx.getImageData(0, top, W, h).data;
+      for (y = 0, i = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var line = Math.min(m - 1, (top + y) * m / H | 0) * n;
+        for (x = 0; x < W; x++, i += 4) { j = line + map[x]; small[0][j] += p[i]; small[1][j] += p[i + 1]; small[2][j] += p[i + 2]; count[j]++; }
+      }
+    }
+    // how much light each cell gives off, judged against the photo's own darkest and lightest colours
+    var ramp = toneRamp(s), mix = s.mode === "original" ? 0 : s.amount / 100, light = new Float32Array(N), colourful = 0, bright = 0;
+    function luma(r, g, b) { return r * 0.2126 + g * 0.7152 + b * 0.0722; }
+    var dark = luma(ramp[0], ramp[1], ramp[2]), span = Math.max(40, luma(ramp[765], ramp[766], ramp[767]) - dark);
+    for (j = 0; j < N; j++) {
+      for (c = 0; c < 3; c++) small[c][j] /= count[j] || 1;
+      var r = small[0][j], g = small[1][j], b = small[2][j], v = ((luma(r, g, b) - dark) / span - FILM.from) / (FILM.to - FILM.from);
+      v = v < 0 ? 0 : v > 1 ? 1 : v;
+      light[j] = v * v * (3 - 2 * v);
+      bright += light[j];
+      colourful += Math.max(r, g, b) - Math.min(r, g, b);
+    }
+    // a black and white photo keeps a neutral glow
+    var warm = (1 - mix) * Math.min(1, colourful / N / 16), rim = light, near = light.slice(), far = light.slice(), unit = 1 / FILM.cell;
+    await blurPlate(rim, n, m, FILM.rim * unit); await blurPlate(near, n, m, FILM.near * unit); await blurPlate(far, n, m, FILM.far * unit);
+    for (c = 0; c < 3; c++) await blurPlate(small[c], n, m, 0.5);
+
+    // how much of each spill reaches each channel
+    var kr = [], kn = [], kf = [], spill = k * (1 - FILM.hold * bright / N), to = [ramp[765], ramp[766], ramp[767]];
+    for (c = 0; c < 3; c++) {
+      var tr = 1 + (FILM.rimTint[c] - 1) * warm, tg = 1 + (FILM.glowTint[c] - 1) * warm;
+      kr[c] = spill * FILM.rimAmount * tr; kn[c] = spill * FILM.nearAmount * tg; kf[c] = spill * FILM.farAmount * tg;
+    }
+    var cx = (W - 1) / 2, cy = (H - 1) / 2, reach = cx * cx + cy * cy, calm = FILM.fade * k * (1 - mix), ease = FILM.shoulder * k;
+    for (top = 0; top < H; top += BAND) {
+      h = Math.min(BAND, H - top); d = ctx.getImageData(0, top, W, h); p = d.data;
+      for (y = 0, i = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var Y = top + y, gy = (Y + 0.5) * m / H - 0.5; gy = gy < 0 ? 0 : gy > m - 1.001 ? m - 1.001 : gy;
+        var y0 = gy | 0, fy = gy - y0, e = y0 * n;
+        for (x = 0; x < W; x++, i += 4) {
+          var gx = (x + 0.5) * n / W - 0.5; gx = gx < 0 ? 0 : gx > n - 1.001 ? n - 1.001 : gx;
+          var x0 = gx | 0, fx = gx - x0, q = e + x0, o = q + n;
+          var a = tapeAt(rim, q, o, fx, fy), b1 = tapeAt(near, q, o, fx, fy), b2 = tapeAt(far, q, o, fx, fy);
+          // the lens: softer and darker away from the middle
+          var out = Math.sqrt(((x - cx) * (x - cx) + (Y - cy) * (Y - cy)) / reach), w = (out - FILM.clear) / (1 - FILM.clear);
+          w = w < 0 ? 0 : w; w = w * w * (3 - 2 * w);
+          var blur = FILM.soft * k * w, shade = FILM.fall * k * out * out * out;
+          var grit = 0.06711056 * x + 0.00583715 * Y; grit = 52.9829189 * (grit - Math.floor(grit)); grit = grit - Math.floor(grit) - 0.5;   // stops smooth areas showing bands
+          r = p[i]; g = p[i + 1]; b = p[i + 2];
+          if (blur > 0) { r += (tapeAt(small[0], q, o, fx, fy) - r) * blur; g += (tapeAt(small[1], q, o, fx, fy) - g) * blur; b += (tapeAt(small[2], q, o, fx, fy) - b) * blur; }
+          var l = luma(r, g, b), t = (l - dark) / span, keep = 1 - ease * (t > 0.6 ? (t - 0.6) * 2.5 : 0);
+          if (calm) { r += (l - r) * calm; g += (l - g) * calm; b += (l - b) * calm; }
+          r *= keep; g *= keep; b *= keep;
+          r += (to[0] - r) * (1 - Math.exp(-(a * kr[0] + b1 * kn[0] + b2 * kf[0])));
+          g += (to[1] - g) * (1 - Math.exp(-(a * kr[1] + b1 * kn[1] + b2 * kf[1])));
+          b += (to[2] - b) * (1 - Math.exp(-(a * kr[2] + b1 * kn[2] + b2 * kf[2])));
+          p[i] = r + (ramp[0] - r) * shade + grit;
+          p[i + 1] = g + (ramp[1] - g) * shade + grit;
+          p[i + 2] = b + (ramp[2] - b) * shade + grit;
         }
       }
       ctx.putImageData(d, 0, top);
@@ -627,7 +717,7 @@
     if (again || id !== photoId) update();
   }
 
-  var PHOTO_SHARE = 640 / 840;   // how much of the window's height a photo can take on desktop (Figma has 530 of 840; Craig asked for a bit larger)
+  var PHOTO_SHARE = 640 / 840;   // how much of the window's height a photo can take on desktop, as in Figma
   function fitPreview() {
     var c = $("preview");
     if (!previewBase) return;
