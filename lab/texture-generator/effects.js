@@ -163,6 +163,7 @@
 
     var t = s.mode === "original" ? 0 : s.amount / 100;
     var dk = hex(s.dark), md = hex(s.mid), lt = hex(s.light), tri = s.mode === "tri";
+    var tone = s.misregister > 0 && s.mode !== "original" ? new Uint8Array(W * H) : null;   // for misregistration
     for (y = 0; y < H; y++) {
      if ((wait = tick())) await wait;
      for (i = y * row, end = i + row; i < end; i += 4) {
@@ -175,15 +176,16 @@
       } else {
         cr = dk[0] + (lt[0] - dk[0]) * l; cg = dk[1] + (lt[1] - dk[1]) * l; cb = dk[2] + (lt[2] - dk[2]) * l;
       }
+      if (tone) tone[i >> 2] = l * 255 + 0.5;
       px[i]     = or * 255 * (1 - t) + cr * t;
       px[i + 1] = og * 255 * (1 - t) + cg * t;
       px[i + 2] = ob * 255 * (1 - t) + cb * t;
      }
     }
     // misregistration works on the same pixels before they go back, rather than reading a second copy
-    if (s.misregister > 0) await misregister(px, W, H, U, s);
+    if (s.misregister > 0) await misregister(px, W, H, U, s, tone);
     ctx.putImageData(data, 0, 0);
-    data = px = null;   // let the browser reclaim the pixel copy straight away
+    data = px = tone = null;   // let the browser reclaim the pixel copy straight away
     if (s.vignette > 0) vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
 
     // speckle is printed in the shadow colour (near-black in Original mode)
@@ -193,37 +195,100 @@
   }
 
   // ---------- print effects ----------
-  // Slips the red and blue channels apart, like plates printed slightly out of
-  // line. Each shifted channel is spread across a few nearby offsets and mostly
-  // (85%) mixed in: a clearly visible offset whose fringe edges fade instead of
-  // ending in a hard line. (A full hard shift was too harsh; a wide spread at
-  // 60% and 8px was too faint.)
-  // `p` is the photo's pixels, changed in place. Only the red and blue channels are
-  // copied to read from (a quarter of the photo each), to keep memory down on phones.
-  async function misregister(p, W, H, U, s) {
-    var d = s.misregister / 100 * 14 * U;
-    if (d < 0.5) return;
-    var n = W * H, red = new Uint8Array(n), blue = new Uint8Array(n), wait;
-    for (var k = 0; k < n; k++) { red[k] = p[k * 4]; blue[k] = p[k * 4 + 2]; }
-    var taps = [0.55, 0.7, 0.85, 1], mix = 0.85;
-    function at(x, y, ch) {
-      x = x < 0 ? 0 : x > W - 1 ? W - 1 : x | 0; y = y < 0 ? 0 : y > H - 1 ? H - 1 : y | 0;
-      return ch[y * W + x];
-    }
-    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-      if (x === 0 && (wait = tick())) await wait;
-      var i = (y * W + x) * 4, r = 0, b = 0;
-      for (var t = 0; t < 4; t++) {
-        var o = d * taps[t];
-        r += at(x + o, y + o * 0.5, red);
-        b += at(x - o, y - o * 0.5, blue);
+  // Misregistration: the red and blue printing plates land slightly out of line
+  // with the green, leaving coloured fringes that fade out softly.
+  // Each plate slips its own way and is turned a hair, so the offset drifts across
+  // the photo. Only the colour is softened: the fringe is the difference between a
+  // blurred plate in its new place and the same plate where it belongs, laid over
+  // the sharp photo, so detail stays crisp and flat areas keep their colour.
+  // `p` is the photo's pixels, changed in place. `tone` is each pixel's shadow-to-
+  // highlight value (0 to 255), used (and blurred) in Duotone and Tritone; Original
+  // slips the real channels.
+  var PLATE_A = { x: 0.78, y: 0.4, turn: 0.3 }, PLATE_B = { x: -0.82, y: -0.22, turn: -0.24 };
+  var FRINGE_BLUR = 0.65;   // how far fringes fade, as a share of the slip
+  // Blurs a one-channel image in place, two box passes each way (a soft, tent-shaped
+  // fade). `r` can be a fraction, so preview and download match. Columns are done in
+  // narrow blocks, which keeps the extra memory to a few lines.
+  async function blurPlate(src, W, H, r) {
+    var whole = Math.floor(r), part = r - whole, size = 2 * r + 1, wait, x, y, c, k;
+    function pass(a, b, n, step, off) {   // one line of n values, `step` apart
+      var last = n - 1, sum = 0, j;
+      for (j = -whole; j <= whole; j++) sum += a[(j < 0 ? 0 : j > last ? last : j) * step + off];
+      for (j = 0; j < n; j++) {
+        var lo = j - whole, hi = j + whole + 1, before = a[(lo > 0 ? lo - 1 : 0) * step + off], after = a[(hi < last ? hi : last) * step + off];
+        b[j * step + off] = (sum + part * (before + after)) / size;
+        sum += after - a[(lo > 0 ? lo : 0) * step + off];
       }
-      var j = i >> 2;
-      p[i] = red[j] * (1 - mix) + r / 4 * mix;
-      p[i + 2] = blue[j] * (1 - mix) + b / 4 * mix;
+    }
+    var one = new Float32Array(W), two = new Float32Array(W);
+    for (y = 0; y < H; y++) {
+      if ((wait = tick())) await wait;
+      for (x = 0, k = y * W; x < W; x++) one[x] = src[k + x];
+      pass(one, two, W, 1, 0); pass(two, one, W, 1, 0);
+      for (x = 0; x < W; x++) src[k + x] = one[x] + 0.5;
+    }
+    var N = 16; one = new Float32Array(H * N); two = new Float32Array(H * N);
+    for (x = 0; x < W; x += N) {
+      if ((wait = tick())) await wait;
+      var cols = Math.min(N, W - x);
+      for (y = 0; y < H; y++) for (c = 0; c < cols; c++) one[y * N + c] = src[y * W + x + c];
+      for (c = 0; c < cols; c++) { pass(one, two, H, N, c); pass(two, one, H, N, c); }
+      for (y = 0; y < H; y++) for (c = 0; c < cols; c++) src[y * W + x + c] = one[y * N + c] + 0.5;
     }
   }
-
+  // reads a plate at its slipped position, between pixels so there's no stepping
+  function plateReader(src, W, H, d, P) {
+    var half = Math.max(W, H) / 2;
+    return function (x, y) {
+      var sx = x + d * (P.x - (y - H / 2) / half * P.turn), sy = y + d * (P.y + (x - W / 2) / half * P.turn);
+      sx = sx < 0 ? 0 : sx > W - 1 ? W - 1 : sx; sy = sy < 0 ? 0 : sy > H - 1 ? H - 1 : sy;
+      var x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0;
+      var a = y0 * W + x0, r = x0 < W - 1 ? 1 : 0, b = a + (y0 < H - 1 ? W : 0);
+      var top = src[a] + (src[a + r] - src[a]) * fx, low = src[b] + (src[b + r] - src[b]) * fx;
+      return top + (low - top) * fy;
+    };
+  }
+  function inkStops(s) { return (s.mode === "tri" ? [s.dark, s.mid, s.light] : [s.dark, s.light]).map(hex); }
+  // every tone the photo's colours can take, shadow to highlight, as 256 red, green, blue triples
+  function toneRamp(s) {
+    var mix = s.mode === "original" ? 0 : s.amount / 100, stops = inkStops(s), ramp = new Float32Array(256 * 3);
+    for (var i = 0; i < 256; i++) {
+      var at = i / 255 * (stops.length - 1), lo = Math.min(stops.length - 2, at | 0);
+      for (var c = 0; c < 3; c++) ramp[i * 3 + c] = i * (1 - mix) + (stops[lo][c] + (stops[lo + 1][c] - stops[lo][c]) * (at - lo)) * mix;
+    }
+    return ramp;
+  }
+  async function misregister(p, W, H, U, s, tone) {
+    var d = s.misregister / 100 * 14 * U, n = W * H, wait, x, y, i, k;
+    if (!tone) {
+      var plate = new Uint8Array(n);
+      for (var ch = 0; ch < 3; ch += 2) {
+        for (k = 0; k < n; k++) plate[k] = p[k * 4 + ch];
+        await blurPlate(plate, W, H, d * FRINGE_BLUR);
+        var read = plateReader(plate, W, H, d, ch ? PLATE_B : PLATE_A);
+        for (y = 0, k = 0; y < H; y++) {
+          if ((wait = tick())) await wait;
+          for (x = 0; x < W; x++, k++) p[k * 4 + ch] += read(x, y) - plate[k];
+        }
+      }
+      return;
+    }
+    await blurPlate(tone, W, H, d * FRINGE_BLUR);
+    // the photo's own red and blue from shadow to highlight, plus a light push toward
+    // full strength, so fringes still show in a dark or single-hue palette
+    var ramp = toneRamp(s), LIFT = 0.3, t = s.amount / 100;
+    var readA = plateReader(tone, W, H, d, PLATE_A), readB = plateReader(tone, W, H, d, PLATE_B);
+    var liftR = LIFT * t * Math.max(0, 255 - Math.abs(ramp[765] - ramp[0])) / 255, liftB = LIFT * t * Math.max(0, 255 - Math.abs(ramp[767] - ramp[2])) / 255;
+    for (y = 0, k = 0; y < H; y++) {
+      if ((wait = tick())) await wait;
+      for (x = 0; x < W; x++, k++) {
+        var l = tone[k], a = readA(x, y), b = readB(x, y), a0 = a | 0, b0 = b | 0, a1 = a0 < 255 ? a0 + 1 : a0, b1 = b0 < 255 ? b0 + 1 : b0;
+        i = k * 4;
+        p[i] += ramp[a0 * 3] + (ramp[a1 * 3] - ramp[a0 * 3]) * (a - a0) - ramp[l * 3] + (a - l) * liftR;
+        p[i + 2] += ramp[b0 * 3 + 2] + (ramp[b1 * 3 + 2] - ramp[b0 * 3 + 2]) * (b - b0) - ramp[l * 3 + 2] + (b - l) * liftB;
+      }
+    }
+  }
 
   // Darkens the edges toward the shadow colour.
   function vignette(ctx, W, H, colour, s) {
@@ -257,29 +322,78 @@
     ctx.restore();
   }
 
-  // Film grain: light and dark specks, scaled to the photo. Seeded, so the
-  // pattern holds still while sliders move. (Two "improved" versions, soft
-  // clumped grain and crisp blurred grain, were tried on 14 October and both
-  // looked worse to Craig. This is the original; keep it.)
-  async function grain(ctx, W, H, U, s) {
-    var rand = mulberry32(textureSeed * 17 + 9);
-    var size = Math.max(1, s.grainSize * 0.8 * U), gw = Math.ceil(W / size), gh = Math.ceil(H / size);
-    var g = canvasOf(gw, gh), gc = g.getContext("2d"), d = gc.createImageData(gw, gh), p = d.data, k = s.grain / 100 * 70, wait, row = gw * 4;
-    for (var i = 0; i < p.length; i += 4) {
-      if (i % row === 0 && (wait = tick())) await wait;
-      var nv = (rand() - 0.5) * k, v = nv > 0 ? 255 : 0;
-      p[i] = v; p[i + 1] = v; p[i + 2] = v; p[i + 3] = Math.abs(nv) * 2;
+  // Film grain. Thousands of crisp, round-edged grains of mixed sizes are laid over
+  // one another, each a little lighter or darker than the last, so there are no
+  // pixel blocks and no blur. Each grain moves the photo along its own colours
+  // (toward the shadow or highlight colour, never grey), strongest in the midtones
+  // and easing off in deep shadows, as film does.
+  // Seeded, so the pattern holds still while sliders move.
+  var grainCache = null;   // the last preview-size tile: only the amount changes on most drags
+  async function grainTile(size, U) {
+    var key = size + "/" + U;
+    if (grainCache && grainCache.key === key) return grainCache;
+    var T = Math.max(64, Math.round(700 * U)), v = new Float32Array(T * T), wait;
+    var mid = Math.max(0.62, size * 0.4 * U), rand = mulberry32(textureSeed * 17 + 9);
+    var count = Math.ceil(T * T * 3.2 / (Math.PI * mid * mid));
+    for (var n = 0; n < count; n++) {
+      if ((n & 4095) === 0 && (wait = tick())) await wait;
+      var cx = rand() * T, cy = rand() * T, m = rand(), r = mid * (0.55 + 0.95 * m * m);
+      var tone = rand() + rand() - 1;
+      for (var y = Math.ceil(cy - r - 0.5); y <= cy + r + 0.5; y++) {
+        var row = ((y + T) % T) * T, dy = y - cy;
+        for (var x = Math.ceil(cx - r - 0.5); x <= cx + r + 0.5; x++) {
+          var dx = x - cx, a = r + 0.5 - Math.sqrt(dx * dx + dy * dy);   // how much of the pixel the grain covers
+          if (a <= 0) continue;
+          var i = row + (x + T) % T;
+          v[i] = a >= 1 ? tone : v[i] + (tone - v[i]) * a;
+        }
+      }
     }
-    gc.putImageData(d, 0, 0);
-    ctx.save();
-    ctx.imageSmoothingEnabled = size > 1.5;
-    ctx.drawImage(g, 0, 0, gw * size, gh * size);
-    freeCanvas(g);
-    ctx.restore();
+    // even strength at every size, and no overall lightening or darkening
+    var sum = 0, sq = 0, N = T * T, k;
+    for (k = 0; k < N; k++) { sum += v[k]; sq += v[k] * v[k]; }
+    var mean = sum / N, dev = Math.sqrt(sq / N - mean * mean) || 1, out = new Int8Array(N);
+    for (k = 0; k < N; k++) { var z = (v[k] - mean) / dev * 40; out[k] = z > 127 ? 127 : z < -127 ? -127 : z; }
+    var tile = { key: key, T: T, v: out };
+    if (U <= 0.8) grainCache = tile;
+    return tile;
   }
-
-
-
+  async function grain(ctx, W, H, U, s) {
+    var tile = await grainTile(s.grainSize, U), T = tile.T, v = tile.v, wait, i, c, l;
+    // the photo's own colours from shadow to highlight, and the way back from brightness to tone
+    var mix = s.mode === "original" ? 0 : s.amount / 100, ramp = toneRamp(s), bright = new Float32Array(256), toneOf = new Uint8Array(256), weight = new Float32Array(256);
+    for (i = 0; i < 256; i++) {
+      bright[i] = ramp[i * 3] * 0.2126 + ramp[i * 3 + 1] * 0.7152 + ramp[i * 3 + 2] * 0.0722;
+      weight[i] = ((i < 128 ? 0.5 : 0.9) + (i < 128 ? 0.5 : 0.1) * Math.sqrt(4 * i / 255 * (1 - i / 255))) * s.grain / 100 * 0.125 * 255 / 40;
+    }
+    for (i = 0; i < 256; i++) {
+      var best = 1e9;
+      for (l = 0; l < 256; l++) { var gap = Math.abs(bright[l] - i); if (gap < best) { best = gap; toneOf[i] = l; } }
+    }
+    // in full colour, each layer of film has a little grain of its own
+    var tint = (1 - mix) * 0.3, BAND = 256;
+    for (var top = 0; top < H; top += BAND) {   // a strip at a time, to keep memory down on phones
+      var h = Math.min(BAND, H - top), d = ctx.getImageData(0, top, W, h), p = d.data;
+      for (var y = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var Y = top + y, row = (Y % T) * T, slip = Math.floor(Y / T) * Math.round(T * 0.38);
+        var rowR = ((Y + (T >> 1)) % T) * T, rowB = ((Y + (T >> 2)) % T) * T;
+        for (var x = 0; x < W; x++) {
+          i = (y * W + x) * 4;
+          var X = (x + slip) % T, g = v[row + X];
+          var tone = toneOf[(p[i] * 0.2126 + p[i + 1] * 0.7152 + p[i + 2] * 0.0722) | 0], w = weight[tone], to = tone + g * w;
+          to = to < 0 ? 0 : to > 255 ? 255 : to;
+          var a = to | 0, f = to - a, A = a * 3, B = a < 255 ? A + 3 : A, O = tone * 3;
+          var er = 0, eb = 0;
+          if (tint) { er = v[rowR + X] * w * tint; eb = v[rowB + X] * w * tint; }
+          p[i] += ramp[A] + (ramp[B] - ramp[A]) * f - ramp[O] + er;
+          p[i + 1] += ramp[A + 1] + (ramp[B + 1] - ramp[A + 1]) * f - ramp[O + 1];
+          p[i + 2] += ramp[A + 2] + (ramp[B + 2] - ramp[A + 2]) * f - ramp[O + 2] + eb;
+        }
+      }
+      ctx.putImageData(d, 0, top);
+    }
+  }
 
   // ---------- preview ----------
   // One run at a time. Changes made while a run is going are picked up by one
