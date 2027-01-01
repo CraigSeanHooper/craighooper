@@ -337,25 +337,31 @@
     }
   }
 
-  // Film glow: the look of an old twin-lens camera (a Rolleiflex) on film. Three things
-  // make it: light spilling softly out of the brightest areas, with a thin warm rim
-  // where it bounces back through the film; a lens that is sharp in the middle and
-  // gently softer and darker toward the corners; and highlights that ease off
-  // instead of burning out. In Duotone and Tritone the light takes the highlight
-  // colour. The spill is worked out on a small copy with a fixed number of cells, so
-  // the preview and the download match.
+  // Film glow: the look of an old twin-lens camera (a Rolleiflex) on colour film. Three
+  // things make it. Colour: greens lean olive, blues lean teal, shadows are a little
+  // lifted and cool, and whites turn creamy, with richer contrast between. Light: bright
+  // areas leave an orange-red glow on the darker things beside them, where light bounces
+  // back through the film, plus a faint soft bloom. Lens: the corners are a little softer
+  // and darker. Black and white photos get the contrast and a neutral glow. Duotone and
+  // Tritone keep their own colours and glow in the highlight colour. The glow is worked
+  // out on a small copy with a fixed number of cells, so the preview and the download match.
   var FILM = {
+    layers: [[0.88, 0.24, -0.12], [0.05, 0.9, 0.05], [0, 0.26, 0.74]],   // how the film's colour layers mix (each adds up to 1, so greys stay grey)
+    black: [0.055, 0.085, 0.095],   // the darkest and lightest the film goes, in red, green and blue
+    white: [1, 0.962, 0.86],
+    punch: 0.45,                 // how much contrast it adds in the middle
+    rich: 0.18, wash: 0.3,       // how much richer the middle colours get, and how much the lightest ones lose
     cell: 4,                     // size of one cell, on a 2000px photo
-    from: 0.5, to: 0.95,         // tones that give off light: none below, all of it above
-    rim: 10, near: 32, far: 90,  // how far each spill reaches, in units
-    rimAmount: 1.1, nearAmount: 0.6, farAmount: 0.4,
-    hold: 0.75,                  // how much the spill is held back when most of the photo is bright, so it doesn't fog
-    rimTint: [1, 0.4, 0.18],     // the rim is orange-red, the rest slightly warm (Original only)
-    glowTint: [1, 0.9, 0.76],
-    soft: 0.6, clear: 0.45,      // corner softness, and how far from the middle it stays sharp
-    fall: 0.2,                   // how much darker the corners get
-    shoulder: 0.1,               // how much the brightest tones ease off
-    fade: 0.12                   // how much strong colour calms down (Original only)
+    from: 0.62, to: 0.96,        // tones that give off light: none below, all of it above
+    rim: 14, near: 34, far: 90,  // how far each glow reaches, in units
+    rimAmount: 2.6, nearAmount: 0.6, farAmount: 0.22,
+    own: 0.85,                   // how much of the glow is kept off the bright areas themselves, so they don't fog
+    hold: 0.5,                   // how much the glow is held back when most of the photo is bright
+    rimTint: [1, 0.34, 0.1],     // the rim is orange-red, the rest slightly warm (Original only)
+    glowTint: [1, 0.82, 0.6],
+    soft: 0.45, clear: 0.5,      // corner softness, and how far from the middle it stays sharp
+    fall: 0.24,                  // how much darker the corners get
+    shoulder: 0.1                // how much the brightest tones ease off (Duotone and Tritone)
   };
   async function film(ctx, W, H, U, s) {
     var k = s.film / 100, n = Math.max(8, Math.round(W / (FILM.cell * U))), m = Math.max(8, Math.round(H / (FILM.cell * U))), N = n * m, BAND = 256;
@@ -382,17 +388,30 @@
       colourful += Math.max(r, g, b) - Math.min(r, g, b);
     }
     // a black and white photo keeps a neutral glow
-    var warm = (1 - mix) * Math.min(1, colourful / N / 16), rim = light, near = light.slice(), far = light.slice(), unit = 1 / FILM.cell;
+    var tint = Math.min(1, colourful / N / 16), warm = (1 - mix) * tint, rim = light.slice(), near = light.slice(), far = light.slice(), unit = 1 / FILM.cell;
     await blurPlate(rim, n, m, FILM.rim * unit); await blurPlate(near, n, m, FILM.near * unit); await blurPlate(far, n, m, FILM.far * unit);
+    for (j = 0; j < N; j++) {
+      var mine = light[j] * FILM.own;
+      rim[j] = Math.max(0, rim[j] - mine); near[j] = Math.max(0, near[j] - mine); far[j] = Math.max(0, far[j] - mine);
+    }
+    await blurPlate(rim, n, m, 0.6); await blurPlate(near, n, m, 1.5); await blurPlate(far, n, m, 3);
     for (c = 0; c < 3; c++) await blurPlate(small[c], n, m, 0.5);
+
+    // the film's own tones, looked up by brightness for each channel
+    var grade = k * (1 - mix), L = FILM.layers, curve = [0, 1, 2].map(function (c) {
+      var t = new Float32Array(1025), lo = FILM.black[c] * tint + 0.05 * (1 - tint), hi = FILM.white[c] * tint + 0.975 * (1 - tint);
+      for (var q = 0; q < 1025; q++) { var v = q / 1024; t[q] = 255 * (lo + (hi - lo) * (v + FILM.punch * (v * v * (3 - 2 * v) - v))); }
+      return t;
+    });
+    function toned(t, v) { return t[v <= 0 ? 0 : v >= 255 ? 1024 : (v * 4.0157 + 0.5) | 0]; }
 
     // how much of each spill reaches each channel
     var kr = [], kn = [], kf = [], spill = k * (1 - FILM.hold * bright / N), to = [ramp[765], ramp[766], ramp[767]];
     for (c = 0; c < 3; c++) {
       var tr = 1 + (FILM.rimTint[c] - 1) * warm, tg = 1 + (FILM.glowTint[c] - 1) * warm;
-      kr[c] = spill * FILM.rimAmount * tr; kn[c] = spill * FILM.nearAmount * tg; kf[c] = spill * FILM.farAmount * tg;
+      kr[c] = spill * FILM.rimAmount * (1 - 0.45 * mix) * tr; kn[c] = spill * FILM.nearAmount * tg; kf[c] = spill * FILM.farAmount * tg;
     }
-    var cx = (W - 1) / 2, cy = (H - 1) / 2, reach = cx * cx + cy * cy, calm = FILM.fade * k * (1 - mix), ease = FILM.shoulder * k;
+    var cx = (W - 1) / 2, cy = (H - 1) / 2, reach = cx * cx + cy * cy, ease = FILM.shoulder * k * mix;
     for (top = 0; top < H; top += BAND) {
       h = Math.min(BAND, H - top); d = ctx.getImageData(0, top, W, h); p = d.data;
       for (y = 0, i = 0; y < h; y++) {
@@ -411,8 +430,14 @@
           r = p[i]; g = p[i + 1]; b = p[i + 2];
           if (blur > 0) { r += (tapeAt(small[0], q, o, fx, fy) - r) * blur; g += (tapeAt(small[1], q, o, fx, fy) - g) * blur; b += (tapeAt(small[2], q, o, fx, fy) - b) * blur; }
           var l = luma(r, g, b), t = (l - dark) / span, keep = 1 - ease * (t > 0.6 ? (t - 0.6) * 2.5 : 0);
-          if (calm) { r += (l - r) * calm; g += (l - g) * calm; b += (l - b) * calm; }
           r *= keep; g *= keep; b *= keep;
+          if (grade) {
+            var hue = 1 + tint * (l < 140 ? FILM.rich : FILM.rich - (FILM.rich + FILM.wash) * (l - 140) / 115);
+            var R = L[0][0] * r + L[0][1] * g + L[0][2] * b, G = L[1][0] * r + L[1][1] * g + L[1][2] * b, B = L[2][0] * r + L[2][1] * g + L[2][2] * b;
+            r += (toned(curve[0], l + (R - l) * hue) - r) * grade;
+            g += (toned(curve[1], l + (G - l) * hue) - g) * grade;
+            b += (toned(curve[2], l + (B - l) * hue) - b) * grade;
+          }
           r += (to[0] - r) * (1 - Math.exp(-(a * kr[0] + b1 * kn[0] + b2 * kf[0])));
           g += (to[1] - g) * (1 - Math.exp(-(a * kr[1] + b1 * kn[1] + b2 * kf[1])));
           b += (to[2] - b) * (1 - Math.exp(-(a * kr[2] + b1 * kn[2] + b2 * kf[2])));
