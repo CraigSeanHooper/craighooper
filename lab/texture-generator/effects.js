@@ -41,11 +41,11 @@
     amount: 100,
     brightness: 0, contrast: 0, midtones: 0,
     grain: 0, grainSize: 4, speckle: 0,
-    misregister: 0, vignette: 0,
+    misregister: 0, vignette: 0, vhs: 0,
     quality: 100,
     format: "jpg"
   };
-  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette",
+  var SLIDERS = ["amount", "brightness", "contrast", "midtones", "misregister", "vignette", "vhs",
                  "grain", "grainSize", "speckle", "quality"];
 
   var s = JSON.parse(JSON.stringify(DEFAULTS));
@@ -187,6 +187,7 @@
     ctx.putImageData(data, 0, 0);
     data = px = tone = null;   // let the browser reclaim the pixel copy straight away
     if (s.vignette > 0) await vignette(ctx, W, H, s.mode === "original" ? "#000000" : s.dark, s);
+    if (s.vhs > 0) await vhs(ctx, W, H, U, s);
 
     // speckle is printed in the shadow colour (near-black in Original mode)
     if (s.speckle > 0) await speckle(ctx, W, H, U, s.mode === "original" ? "#141414" : s.dark, s);
@@ -321,6 +322,155 @@
       }
       ctx.putImageData(d, 0, top);
     }
+  }
+
+  // VHS: plays the photo back off a tape. It is "recorded" onto a fixed grid (a set
+  // number of lines, and samples along each line) whatever size the photo is, so the
+  // preview and the download match. On tape, brightness keeps some detail but colour
+  // keeps very little: it smears sideways and trails to the right. Everything else
+  // (line wobble, noise, scan lines, dropouts) is kept faint on purpose.
+  var VHS = {
+    line: 3.4, sample: 2,      // size of one tape line and one sample, on a 2000px photo
+    soft: 2.3,                 // how much fine detail is lost, in samples
+    ring: 0.5,                 // faint outline a VCR's sharpening leaves beside edges
+    bleed: 20, delay: 26,      // colour smear, and how much of its drift is pulled back, in samples
+    wobble: 3.5, jitter: 0.6,   // slow sway and line-to-line shake, in units
+    noise: 0.05, blotch: 0.03, // brightness and colour noise
+    scan: 0.03,                // scan lines: barely there
+    lift: 0.06, top: 0.95,     // milky blacks, slightly dulled whites
+    glow: 0.22,                // bright areas spill a little
+    drops: 3                   // short white nicks in the tape
+  };
+  async function vhs(ctx, W, H, U, s) {
+    var k = s.vhs / 100, lines = Math.max(8, Math.round(H / (VHS.line * U))), n = Math.max(16, Math.round(W / (VHS.sample * U)));
+    var Yt = new Float32Array(lines * n), It = new Float32Array(lines * n), Qt = new Float32Array(lines * n), off = new Float32Array(lines);
+    var rand = mulberry32(textureSeed * 11 + 3), sway = makeNoise(textureSeed * 5 + 2), wait, l, x, y, i, c;
+    function gauss() { return rand() + rand() + rand() + rand() - 2; }   // roughly -1 to 1, mostly near 0
+
+    // record: average the photo down onto the tape grid, reading it a strip at a
+    // time to keep memory down on phones
+    var BAND = 256, top = 0, strip = null, p, r, g, b;
+    var cnt = new Float32Array(n), map = new Int32Array(W);
+    for (x = 0; x < W; x++) map[x] = Math.min(n - 1, x * n / W | 0);
+    for (l = 0; l < lines; l++) {
+      if ((wait = tick())) await wait;
+      var y0 = Math.floor(l * H / lines), y1 = Math.max(y0 + 1, Math.floor((l + 1) * H / lines)), o = l * n;
+      cnt.fill(0);
+      for (y = y0; y < y1; y++) {
+       if (!strip || y >= top + strip.height) { top = y; strip = ctx.getImageData(0, top, W, Math.min(BAND, H - top)); p = strip.data; }
+       for (x = 0, i = (y - top) * W * 4; x < W; x++, i += 4) {
+        var m = map[x];
+        r = p[i] / 255; g = p[i + 1] / 255; b = p[i + 2] / 255;
+        Yt[o + m] += 0.299 * r + 0.587 * g + 0.114 * b;
+        It[o + m] += 0.596 * r - 0.274 * g - 0.322 * b;
+        Qt[o + m] += 0.211 * r - 0.523 * g + 0.312 * b;
+        cnt[m]++;
+       }
+      }
+      for (x = 0; x < n; x++) if (cnt[x]) { Yt[o + x] /= cnt[x]; It[o + x] /= cnt[x]; Qt[o + x] /= cnt[x]; }
+        else if (x) { Yt[o + x] = Yt[o + x - 1]; It[o + x] = It[o + x - 1]; Qt[o + x] = Qt[o + x - 1]; }
+    }
+
+    // the tape itself, a line at a time
+    var a = new Float32Array(n), d = new Float32Array(n), cI = new Float32Array(n), cQ = new Float32Array(n);
+    var bi = new Float32Array(n), bq = new Float32Array(n), halo = new Float32Array(n), lag1 = 1 / (1 + (VHS.bleed - 1) * k), shift = Math.round(VHS.delay * k), loss = VHS.soft * k / (1 + VHS.soft * k);
+    var ti0 = s.mode === "original" ? 1 : 0;
+    var foot = Math.max(3, Math.round(lines * 0.014));
+    for (l = 0; l < lines; l++) {
+      if ((wait = tick())) await wait;
+      o = l * n;
+      var up = l ? o - n : o;
+      // colour: two slow filters running left to right, so it lags and trails off
+      var i1 = It[o], i2 = i1, q1 = Qt[o], q2 = q1;
+      for (x = 0; x < n + shift; x++) {
+        var xs = x < n ? x : n - 1;
+        i1 += (It[o + xs] - i1) * lag1; i2 += (i1 - i2) * lag1;
+        q1 += (Qt[o + xs] - q1) * lag1; q2 += (q1 - q2) * lag1;
+        if (x >= shift) { cI[x - shift] = i2; cQ[x - shift] = q2; }
+      }
+      // brightness: lose the finest detail, let bright areas spill, then sharpen it
+      // the crude way a VCR does
+      var z = Yt[o];
+      for (x = 0; x < n; x++) { z += (Yt[o + x] - z) * (1 - loss); a[x] = z; }
+      for (x = n - 1, z = a[n - 1]; x >= 0; x--) { z += (a[x] - z) * (1 - loss); a[x] = z; }
+      var hot = 0;
+      for (x = 0; x < n; x++) { hot += (Math.max(0, a[x] - 0.6) - hot) * 0.05; d[x] = hot; }
+      for (x = n - 1, hot = d[n - 1]; x >= 0; x--) { hot += (d[x] - hot) * 0.05; halo[x] = halo[x] * 0.9 + hot * 0.1; }
+      for (x = 0; x < n; x++) a[x] += halo[x] * VHS.glow * (1 - a[x]) * 2;
+      var lag = a[0], ns = 0, ni = 0, nq = 0, gain = 1 + gauss() * 0.005;
+      for (x = 0; x < n; x++) { lag += (a[x] - lag) * 0.28; d[x] = a[x] + (a[x] - lag) * VHS.ring; }
+      for (x = 0; x < n; x++) {
+        var Y = d[x] < 0 ? d[x] * 0.5 : d[x];
+        ns += (gauss() - ns) * 0.62;                                  // noise in short dashes
+        ni += (gauss() - ni) * 0.045; nq += (gauss() - nq) * 0.045;   // colour noise in long, soft ones
+        bi[x] = bi[x] * 0.9 + ni * 0.6; bq[x] = bq[x] * 0.9 + nq * 0.6;
+        Y = (VHS.lift + Y * (VHS.top - VHS.lift)) * gain + ns * VHS.noise * (1.15 - 0.7 * Y);
+        d[x] = Y;
+        var deep = ti0 * (1 - Math.min(1, Math.max(0, Y)));           // shadows lean slightly blue-violet
+        cI[x] = cI[x] * 1.08 + bi[x] * VHS.blotch - 0.016 * deep; cQ[x] = cQ[x] * 1.08 + bq[x] * VHS.blotch + 0.014 * deep;
+      }
+      // colour is shared between neighbouring lines, as a VCR does
+      for (x = 0; x < n; x++) {
+        Yt[o + x] = d[x];
+        It[o + x] = l ? cI[x] * 0.55 + It[up + x] * 0.45 : cI[x];
+        Qt[o + x] = l ? cQ[x] * 0.55 + Qt[up + x] * 0.45 : cQ[x];
+      }
+      off[l] = (sway(l * 0.018, 3.7, 3) - 0.5) * 2 * VHS.wobble + gauss() * VHS.jitter;
+      // the last few lines, where the VCR changes heads: pulled sideways and noisy
+      var f = l - (lines - foot);
+      if (f >= 0) {
+        off[l] -= (10 + 34 * Math.pow((f + 1) / foot, 1.6)) + gauss() * 5;
+        for (x = 0, ns = 0; x < n; x++) { ns += (gauss() - ns) * 0.3; Yt[o + x] += ns * 0.3 * k; It[o + x] *= 0.5; Qt[o + x] *= 0.5; }
+      }
+    }
+    // dropouts: a bright nick that fades off to the right
+    var drops = Math.round(VHS.drops * k * lines / 400);
+    for (c = 0; c < drops; c++) {
+      var dl = Math.floor(rand() * (lines - foot)), dx = Math.floor(rand() * n), len = 8 + rand() * 34, pow = 0.25 + rand() * 0.35;
+      for (x = 0; x < len && dx + x < n; x++) Yt[dl * n + dx + x] += pow * Math.pow(1 - x / len, 1.4) * (0.7 + rand() * 0.3);
+    }
+
+    // play back: each row sits between two tape lines
+    var mixY = Math.min(1, k * 2.5), scan = VHS.scan * k * Math.max(0, Math.min(1, H / lines - 1.2));
+    var src = new Uint8ClampedArray(W * 4);
+    for (top = 0; top < H; top += BAND) {
+      var h = Math.min(BAND, H - top);
+      strip = ctx.getImageData(0, top, W, h); p = strip.data;
+      for (y = 0; y < h; y++) {
+        if ((wait = tick())) await wait;
+        var v = (top + y + 0.5) * lines / H - 0.5, l0 = Math.floor(v), t = v - l0;
+        var l1 = Math.min(lines - 1, l0 + 1); l0 = Math.max(0, l0);
+        t = t * t * (3 - 2 * t);
+        var slip = (off[l0] + (off[l1] - off[l0]) * t) * k, o0 = l0 * n, o1 = l1 * n, row = y * W * 4;
+        var dark = 1 - scan * (0.5 + 0.5 * Math.cos(2 * Math.PI * (v + 0.5)));
+        src.set(p.subarray(row, row + W * 4));
+        for (x = 0; x < W; x++) {
+          // the tape's brightness and colour here
+          var sx = x + slip * U, u = (sx + 0.5) * n / W - 0.5;
+          u = u < 0 ? 0 : u > n - 1.001 ? n - 1.001 : u;
+          var u0 = u | 0, w = u - u0, e = o0 + u0, f0 = o1 + u0;
+          var ty = tapeAt(Yt, e, f0, w, t), ti = tapeAt(It, e, f0, w, t), tq = tapeAt(Qt, e, f0, w, t);
+          // the photo itself, moved by the same amount, for low settings to mix with
+          sx = sx < 0 ? 0 : sx > W - 1.001 ? W - 1.001 : sx;
+          var q0 = (sx | 0) * 4, qw = sx - (sx | 0);
+          r = (src[q0] + (src[q0 + 4] - src[q0]) * qw) / 255;
+          g = (src[q0 + 1] + (src[q0 + 5] - src[q0 + 1]) * qw) / 255;
+          b = (src[q0 + 2] + (src[q0 + 6] - src[q0 + 2]) * qw) / 255;
+          var sy = 0.299 * r + 0.587 * g + 0.114 * b, si = 0.596 * r - 0.274 * g - 0.322 * b, sq = 0.211 * r - 0.523 * g + 0.312 * b;
+          sy = (sy + (ty - sy) * mixY) * dark; si += (ti - si) * mixY; sq += (tq - sq) * mixY;
+          i = row + x * 4;
+          p[i] = (sy + 0.956 * si + 0.621 * sq) * 255;
+          p[i + 1] = (sy - 0.272 * si - 0.647 * sq) * 255;
+          p[i + 2] = (sy - 1.106 * si + 1.703 * sq) * 255;
+        }
+      }
+      ctx.putImageData(strip, 0, top);
+    }
+  }
+  // a value between two samples on each of two tape lines
+  function tapeAt(T, e, f, w, t) {
+    var a = T[e] + (T[e + 1] - T[e]) * w, b = T[f] + (T[f + 1] - T[f]) * w;
+    return a + (b - a) * t;
   }
 
   // Speckle: small round specks, gathered in drifts like dust or ink spatter.
