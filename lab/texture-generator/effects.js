@@ -206,7 +206,7 @@
   // highlight value (0 to 255), used (and blurred) in Duotone and Tritone; Original
   // slips the real channels.
   var PLATE_A = { x: 0.78, y: 0.4, turn: 0.3 }, PLATE_B = { x: -0.82, y: -0.22, turn: -0.24 };
-  var FRINGE_BLUR = 0.65;   // how far fringes fade, as a share of the slip
+  var FRINGE_BLUR = 0.28;   // how far fringes fade, as a share of the slip
   // Blurs a one-channel image in place, two box passes each way (a soft, tent-shaped
   // fade). `r` can be a fraction, so preview and download match. Columns are done in
   // narrow blocks, which keeps the extra memory to a few lines.
@@ -277,7 +277,7 @@
     await blurPlate(tone, W, H, d * FRINGE_BLUR);
     // the photo's own red and blue from shadow to highlight, plus a light push toward
     // full strength, so fringes still show in a dark or single-hue palette
-    var ramp = toneRamp(s), LIFT = 0.3, t = s.amount / 100;
+    var ramp = toneRamp(s), LIFT = 0.4, t = s.amount / 100;
     var readA = plateReader(tone, W, H, d, PLATE_A), readB = plateReader(tone, W, H, d, PLATE_B);
     var liftR = LIFT * t * Math.max(0, 255 - Math.abs(ramp[765] - ramp[0])) / 255, liftB = LIFT * t * Math.max(0, 255 - Math.abs(ramp[767] - ramp[2])) / 255;
     for (y = 0, k = 0; y < H; y++) {
@@ -498,38 +498,68 @@
     ctx.restore();
   }
 
-  // Film grain. Thousands of crisp, round-edged grains of mixed sizes are laid over
-  // one another, each a little lighter or darker than the last, so there are no
-  // pixel blocks and no blur. Each grain moves the photo along its own colours
-  // (toward the shadow or highlight colour, never grey), strongest in the midtones
-  // and easing off in deep shadows, as film does.
+  // Film grain: fine, soft-edged and uneven, the way it looks in a good scan. Two
+  // sizes of soft grain are laid together, and the grain gathers a little more in
+  // some places than others. It moves the photo along its own colours (toward the
+  // shadow or highlight colour, never grey), strongest in the midtones and easing
+  // off in both the shadows and the highlights, as film does.
   // Seeded, so the pattern holds still while sliders move.
+  var GRAIN = {
+    size: 0.2,      // softness of one grain at size 1, in units of a 2000px photo
+    coarse: 2.1,    // how much bigger the second size of grain is
+    share: 0.45,    // how much of it there is
+    gather: 0.22,   // how unevenly the grain lies
+    strength: 20,   // how far it moves the midtones at 100, in levels out of 255
+    ends: 0.22,     // how much of that is left in pure black and pure white
+    colour: 0.25    // extra colour in the grain, in Original only
+  };
   var grainCache = null;   // the last preview-size tile: only the amount changes on most drags
+  // soft noise that repeats at the edges, evened out to a strength of 1
+  async function softNoise(T, sigma, rand) {
+    var N = T * T, a = new Float32Array(N), b = new Float32Array(N), R = Math.max(1, Math.ceil(sigma * 2.6)), K = [], i, x, y, j, wait;
+    for (j = -R; j <= R; j++) K.push(Math.exp(-j * j / (2 * sigma * sigma)));
+    for (i = 0; i < N; i++) a[i] = rand() + rand() + rand() - 1.5;
+    for (y = 0; y < T; y++) {
+      if ((wait = tick())) await wait;
+      for (j = -R; j <= R; j++) {
+        var w = K[j + R], row = y * T, off = (j % T + T) % T, turn = T - off;
+        for (x = 0; x < turn; x++) b[row + x] += a[row + x + off] * w;
+        for (; x < T; x++) b[row + x] += a[row + x + off - T] * w;
+      }
+    }
+    a.fill(0);
+    for (y = 0; y < T; y++) {
+      if ((wait = tick())) await wait;
+      for (j = -R; j <= R; j++) {
+        var k = K[j + R], to = y * T, from = ((y + j) % T + T) % T * T;
+        for (x = 0; x < T; x++) a[to + x] += b[from + x] * k;
+      }
+    }
+    var sum = 0, sq = 0;
+    for (i = 0; i < N; i++) { sum += a[i]; sq += a[i] * a[i]; }
+    var mean = sum / N, dev = Math.sqrt(sq / N - mean * mean) || 1;
+    for (i = 0; i < N; i++) a[i] = (a[i] - mean) / dev;
+    return a;
+  }
   async function grainTile(size, U) {
     var key = size + "/" + U;
     if (grainCache && grainCache.key === key) return grainCache;
-    var T = Math.max(64, Math.round(700 * U)), v = new Float32Array(T * T), wait;
-    var mid = Math.max(0.62, size * 0.4 * U), rand = mulberry32(textureSeed * 17 + 9);
-    var count = Math.ceil(T * T * 3.2 / (Math.PI * mid * mid));
-    for (var n = 0; n < count; n++) {
-      if ((n & 4095) === 0 && (wait = tick())) await wait;
-      var cx = rand() * T, cy = rand() * T, m = rand(), r = mid * (0.55 + 0.95 * m * m);
-      var tone = rand() + rand() - 1;
-      for (var y = Math.ceil(cy - r - 0.5); y <= cy + r + 0.5; y++) {
-        var row = ((y + T) % T) * T, dy = y - cy;
-        for (var x = Math.ceil(cx - r - 0.5); x <= cx + r + 0.5; x++) {
-          var dx = x - cx, a = r + 0.5 - Math.sqrt(dx * dx + dy * dy);   // how much of the pixel the grain covers
-          if (a <= 0) continue;
-          var i = row + (x + T) % T;
-          v[i] = a >= 1 ? tone : v[i] + (tone - v[i]) * a;
-        }
+    var T = Math.max(64, Math.round(700 * U)), rand = mulberry32(textureSeed * 17 + 9), one = size * GRAIN.size * U, two = one * GRAIN.coarse;
+    // grain finer than a pixel averages out, so a small preview matches the full-size file
+    var PX = 1 / 12, seen1 = Math.sqrt(one * one + PX), seen2 = Math.sqrt(two * two + PX);
+    var fine = await softNoise(T, seen1, rand), big = await softNoise(T, seen2, rand);
+    var lie = makeNoise(textureSeed * 13 + 4), N = T * T, out = new Int8Array(N), many = 1, wait;
+    var m1 = one / seen1 * Math.sqrt(1 - GRAIN.share * GRAIN.share), m2 = two / seen2 * GRAIN.share, F = Math.PI * 2 / T;
+    for (var y = 0, k = 0; y < T; y++) {
+      if ((wait = tick())) await wait;
+      var sy = Math.sin(y * F) * 5 + 9, cy = Math.cos(y * F) * 5 + 9;
+      for (var x = 0; x < T; x++, k++) {
+        // round a loop in both directions, so the tile joins up with itself
+        if ((x & 3) === 0) many = 1 + (lie(Math.sin(x * F) * 5 + sy, Math.cos(x * F) * 5 + cy * 1.7, 2) - 0.5) * 4 * GRAIN.gather;
+        var z = (fine[k] * m1 + big[k] * m2) * many * 40;
+        out[k] = z > 127 ? 127 : z < -127 ? -127 : z;
       }
     }
-    // even strength at every size, and no overall lightening or darkening
-    var sum = 0, sq = 0, N = T * T, k;
-    for (k = 0; k < N; k++) { sum += v[k]; sq += v[k] * v[k]; }
-    var mean = sum / N, dev = Math.sqrt(sq / N - mean * mean) || 1, out = new Int8Array(N);
-    for (k = 0; k < N; k++) { var z = (v[k] - mean) / dev * 40; out[k] = z > 127 ? 127 : z < -127 ? -127 : z; }
     var tile = { key: key, T: T, v: out };
     if (U <= 0.8) grainCache = tile;
     return tile;
@@ -540,14 +570,14 @@
     var mix = s.mode === "original" ? 0 : s.amount / 100, ramp = toneRamp(s), bright = new Float32Array(256), toneOf = new Uint8Array(256), weight = new Float32Array(256);
     for (i = 0; i < 256; i++) {
       bright[i] = ramp[i * 3] * 0.2126 + ramp[i * 3 + 1] * 0.7152 + ramp[i * 3 + 2] * 0.0722;
-      weight[i] = ((i < 128 ? 0.5 : 0.9) + (i < 128 ? 0.5 : 0.1) * Math.sqrt(4 * i / 255 * (1 - i / 255))) * s.grain / 100 * 0.125 * 255 / 40;
+      weight[i] = (GRAIN.ends + (1 - GRAIN.ends) * 4 * i / 255 * (1 - i / 255)) * s.grain / 100 * GRAIN.strength / 40;
     }
     for (i = 0; i < 256; i++) {
       var best = 1e9;
       for (l = 0; l < 256; l++) { var gap = Math.abs(bright[l] - i); if (gap < best) { best = gap; toneOf[i] = l; } }
     }
     // in full colour, each layer of film has a little grain of its own
-    var tint = (1 - mix) * 0.3, BAND = 256;
+    var tint = (1 - mix) * GRAIN.colour, BAND = 256;
     for (var top = 0; top < H; top += BAND) {   // a strip at a time, to keep memory down on phones
       var h = Math.min(BAND, H - top), d = ctx.getImageData(0, top, W, h), p = d.data;
       for (var y = 0; y < h; y++) {
