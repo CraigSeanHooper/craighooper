@@ -127,8 +127,8 @@ img::selection { background-color: transparent; }   /* pictures stay visible whe
 /* project links, three lines, space/25 apart */
 .links { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-25); }
 
-/* social icons — top right, space/200 from the top and right */
-.social { position: absolute; top: var(--space-200); right: var(--space-200); z-index: 3; display: flex; align-items: center; gap: var(--space-400); }
+/* social icons — top right, centred on the avatar's line, in the same place as on the project pages */
+.social { position: absolute; top: var(--space-300); right: var(--space-200); z-index: 3; display: flex; align-items: center; gap: var(--space-400); }
 .icon-link {
   position: relative; display: block;
   width: var(--icon-lg); height: var(--icon-lg);
@@ -192,7 +192,7 @@ img::selection { background-color: transparent; }   /* pictures stay visible whe
   .page { --page-padding: var(--space-300); --row-height: calc(var(--avatar-sm) + 2 * var(--space-100)); }
   .top { gap: var(--space-100); }
   .wide-break { display: none; } /* on mobile the headline wraps on its own */
-  .social { gap: var(--space-200); }
+  .social { top: var(--space-200); right: var(--space-100); gap: var(--space-200); }
   .icon-link { width: var(--icon-md); height: var(--icon-md); }
   .icon-link.cosmos { width: var(--icon-lg); height: var(--icon-lg); }
   :root { --photo-size: 144px; } /* raw ok: image size. The photo, Figma 144 × 144 on mobile */
