@@ -169,8 +169,8 @@ img::selection { background-color: transparent; }   /* pictures stay visible whe
 
 /* ---------------- NARROWER: the mobile arrangement ---------------- */
 /* Below 960 the bottom row no longer fits side by side, so it goes to the mobile layout: the
-   headline and h1 are centred between the top row and the photo, and links then email
-   (space/500) stack under the photo. */
+   headline and h1 are centred between the top row and the photo, and under the photo come the
+   links, then (space/500 below) the email with last updated at the right. */
 @media (max-width: 960px) {
   .page {
     --row-height: calc(var(--avatar-lg) + 2 * var(--space-100));   /* the avatar and icons row */
@@ -180,10 +180,13 @@ img::selection { background-color: transparent; }   /* pictures stay visible whe
   .top { justify-content: center; padding: var(--row-height) 0 var(--page-padding); }
   .bottom {
     grid-area: bottom;
-    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
-    gap: var(--space-500);
+    /* Figma: footer-row. The links take a full line; the email (left) and last updated (right) share
+       the next. On the narrowest phones last updated drops under the email. */
+    display: flex; flex-wrap: wrap; align-content: flex-end; align-items: flex-end; justify-content: space-between;
+    gap: var(--space-500) var(--space-100);
     padding-top: var(--space-500);   /* keeps space/500 under the photo on short screens */
   }
+  .links { flex: 0 0 100%; }
   .links, .email, .updated { align-self: auto; justify-self: auto; }
 }
 
